@@ -1,0 +1,3232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#040b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Christmas Starlight</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #040b12;
+    color: #f6ebd4;
+    --accent: #ffd37a;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #040b12;
+    position: fixed;
+    inset: 0;
+  }
+  main {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 48%, #0d2630 0%, #071620 42%, #040b12 78%, #02060a 100%);
+  }
+  #scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #scene.is-hovering { cursor: pointer; }
+  #scene:active { cursor: grabbing; }
+
+  header {
+    position: absolute;
+    top: max(14px, calc(var(--safe-top) + 6px));
+    left: 0;
+    right: 0;
+    text-align: center;
+    pointer-events: none;
+    z-index: 3;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(232, 200, 134, 0.82);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: none;
+  }
+  .seal::before, .seal::after {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232, 200, 134, 0.65), transparent);
+  }
+  #scatter-quote {
+    pointer-events: none;
+    position: relative;
+    margin-top: 2px;
+    padding: 4px 14px;
+    max-width: 100%;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  #scatter-quote.is-visible {
+    opacity: 1;
+  }
+  .quote-line {
+    margin: 0;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.28em;
+    white-space: nowrap;
+    font-family: "Baskerville", "Didot", "Palatino Linotype", "Palatino", "Georgia", "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(18px, 5vw, 24px);
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    filter: drop-shadow(0 0 10px rgba(255, 214, 122, 0.42)) drop-shadow(0 2px 12px rgba(0, 0, 0, 0.6));
+    animation: quoteFloat 4.8s ease-in-out infinite;
+  }
+  .q-word {
+    display: inline-block;
+    background: linear-gradient(110deg, #fff8e6 0%, var(--accent) 36%, #ffffff 52%, var(--accent) 72%, #fff3d2 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+    filter: blur(5px);
+    transition:
+      opacity 420ms ease,
+      transform 460ms ease,
+      filter 420ms ease;
+    animation: quoteShimmer 6.5s ease-in-out infinite;
+  }
+  #scatter-quote.is-visible .q-word {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    transition:
+      opacity 880ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 115ms),
+      transform 960ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 115ms),
+      filter 820ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 115ms);
+  }
+  @keyframes quoteFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3.5px); }
+  }
+  @keyframes quoteShimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quote-line, .q-word { animation: none; }
+  }
+
+  #preview-wrap {
+    position: absolute;
+    top: max(14px, calc(var(--safe-top) + 6px));
+    right: max(12px, calc(var(--safe-right) + 12px));
+    width: 74px;
+    height: 98px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(234, 203, 138, 0.45);
+    background: rgba(5, 14, 22, 0.85);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    z-index: 25;
+  }
+  #preview-wrap[hidden] { display: none; }
+  #preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: block;
+  }
+  #gesture-badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.3;
+    padding: 2px 4px;
+    border-radius: 6px;
+    background: rgba(4, 12, 18, 0.68);
+    color: #ffe3a3;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+  #open-meter {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+  }
+  #open-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #7be4c2, #ffd67a);
+    transition: width 70ms linear;
+  }
+
+  footer {
+    position: absolute;
+    left: max(12px, var(--safe-left));
+    right: max(12px, var(--safe-right));
+    bottom: max(14px, calc(var(--safe-bottom) + 8px));
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .controls {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    max-width: 100%;
+  }
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    color: #f7ecd5;
+    background: rgba(11, 27, 36, 0.74);
+    border: 1px solid rgba(229, 198, 138, 0.36);
+    border-radius: 13px;
+    height: 46px;
+    min-width: 44px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    touch-action: manipulation;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
+  }
+  button:active { transform: scale(0.95); }
+  button:focus-visible, #scene:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
+  button[aria-pressed="true"] {
+    background: linear-gradient(135deg, #f3d28c, #d9a75a);
+    border-color: #f8de9f;
+    color: #0b1920;
+  }
+  button svg { width: 17px; height: 17px; flex: none; }
+  #camera { min-width: 100px; }
+  #scatter-btn { min-width: 96px; }
+  #bgm-btn { padding: 0 11px; color: #ffd98a; }
+  #bgm-btn.is-playing {
+    border-color: rgba(255, 217, 138, 0.72);
+    box-shadow: 0 0 16px rgba(255, 211, 122, 0.22);
+  }
+  #bgm-btn[aria-pressed="false"] {
+    color: rgba(215, 224, 222, 0.56);
+  }
+  #bgm-btn[aria-pressed="true"] {
+    background: rgba(243, 210, 140, 0.18);
+    border-color: rgba(248, 222, 159, 0.65);
+    color: #ffe099;
+  }
+  #color { color: #ffd278; padding: 0 11px; }
+  #reset { padding: 0 11px; }
+
+  #status {
+    margin: 0;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(6, 16, 24, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 12px;
+    line-height: 1.45;
+    color: rgba(235, 240, 234, 0.9);
+    text-align: center;
+    max-width: min(380px, 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Photo & Audio Modal */
+  #photo-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, calc(var(--safe-top) + 12px)) max(16px, calc(var(--safe-right) + 14px)) max(18px, calc(var(--safe-bottom) + 14px)) max(16px, calc(var(--safe-left) + 14px));
+    background: rgba(3, 9, 15, 0.74);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+  }
+  #photo-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    position: relative;
+    width: min(100%, 386px);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 22px;
+    background: linear-gradient(165deg, rgba(16, 36, 46, 0.9), rgba(7, 17, 25, 0.94));
+    border: 1px solid rgba(242, 211, 146, 0.34);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 211, 122, 0.12);
+    transform: translateY(18px) scale(0.92);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+    touch-action: pan-y;
+  }
+  #photo-modal.is-open .modal-card {
+    transform: translateY(0) scale(1);
+  }
+  .modal-card.is-dragging {
+    transition: none;
+  }
+
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .photo-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .photo-index {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #f8de9f;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(248, 222, 159, 0.12);
+    border: 1px solid rgba(248, 222, 159, 0.24);
+  }
+  .modal-gesture-tip {
+    font-size: 11px;
+    color: rgba(226, 236, 232, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f6ebd4;
+  }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  .photo-stage {
+    position: relative;
+    width: 100%;
+    border-radius: 15px;
+    overflow: hidden;
+    background: rgba(3, 9, 14, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 252px);
+  }
+  #modal-photo {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 254px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+  }
+  .nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(6, 15, 22, 0.56);
+    border: 1px solid rgba(242, 211, 146, 0.28);
+    color: #fff3d6;
+    z-index: 2;
+  }
+  .nav-arrow:active { transform: translateY(-50%) scale(0.92); }
+  #prev-photo { left: 8px; }
+  #next-photo { right: 8px; }
+
+  /* Audio Player Bar */
+  .audio-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 15px;
+    background: rgba(5, 14, 21, 0.72);
+    border: 1px solid rgba(242, 211, 146, 0.2);
+  }
+  .audio-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eq-bars {
+    width: 22px;
+    height: 18px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex: none;
+    padding-bottom: 1px;
+  }
+  .eq-bars span {
+    width: 3px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: height 180ms ease;
+  }
+  .audio-dock.is-playing .eq-bars span {
+    animation: eqPulse 0.9s ease-in-out infinite;
+  }
+  .audio-dock.is-playing .eq-bars span:nth-child(1) { animation-delay: 0s; }
+  .audio-dock.is-playing .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+  .audio-dock.is-playing .eq-bars span:nth-child(3) { animation-delay: 0.42s; }
+  .audio-dock.is-playing .eq-bars span:nth-child(4) { animation-delay: 0.15s; }
+  @keyframes eqPulse {
+    0%, 100% { height: 4px; opacity: 0.55; }
+    50% { height: 16px; opacity: 1; }
+  }
+
+  .track-info {
+    flex: 1;
+    min-width: 0;
+  }
+  #track-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff4da;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #track-sub {
+    margin-top: 2px;
+    font-size: 11px;
+    color: rgba(215, 226, 222, 0.72);
+    font-variant-numeric: tabular-nums;
+  }
+  .audio-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+  }
+  #audio-toggle {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f3d28c, #d9a75a);
+    border-color: #f8de9f;
+    color: #0b1920;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #audio-toggle.needs-tap {
+    animation: gentlePulse 1.4s ease-in-out infinite;
+  }
+  @keyframes gentlePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 211, 122, 0.45); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 211, 122, 0); }
+  }
+  #audio-next {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(242, 211, 146, 0.28);
+    color: #f7ecd5;
+    font-size: 12px;
+  }
+  #audio-toggle svg, #audio-next svg { width: 15px; height: 15px; }
+
+  .progress-wrap {
+    position: relative;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  #audio-progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8ae4c4, #ffd67a);
+    transition: width 90ms linear;
+  }
+
+  .modal-hint {
+    text-align: center;
+    font-size: 11px;
+    color: rgba(226, 236, 232, 0.56);
+    margin-top: -2px;
+  }
+
+  /* Gesture hold-to-close progress pill */
+  #fist-close-bar {
+    position: fixed;
+    top: max(18px, calc(var(--safe-top) + 10px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(9, 22, 30, 0.88);
+    border: 1px solid rgba(255, 211, 122, 0.5);
+    color: #ffe29e;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  #fist-close-bar.is-visible { display: inline-flex; }
+  .fist-meter {
+    width: 48px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+  #fist-fill {
+    width: 0%;
+    height: 100%;
+    background: #ffd67a;
+  }
+
+  @media (max-width: 375px) {
+    .controls { gap: 5px; }
+    button { height: 42px; min-width: 40px; font-size: 12px; padding: 0 9px; }
+    #camera { min-width: 90px; }
+    #scatter-btn { min-width: 86px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    header { text-align: left; align-items: flex-start; left: max(18px, var(--safe-left)); right: auto; padding: 0; }
+    #scatter-quote { padding: 2px 0; }
+    .quote-line { font-size: 16px; }
+    footer {
+      left: auto;
+      right: max(14px, var(--safe-right));
+      bottom: max(12px, var(--safe-bottom));
+      align-items: flex-end;
+    }
+    #preview-wrap { top: max(10px, var(--safe-top)); width: 64px; height: 82px; }
+    .modal-card { width: min(92vw, 560px); }
+    .photo-stage, #modal-photo { max-height: calc(100dvh - 175px); }
+  }
+
+  /* End-to-End Encrypted Vault Gate */
+  body.vault-locked header,
+  body.vault-locked footer {
+    opacity: 0;
+    pointer-events: none !important;
+    transition: opacity 520ms ease;
+  }
+  header, footer {
+    transition: opacity 520ms ease;
+  }
+  #vault-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at 50% 45%, rgba(6, 18, 26, 0.14) 0%, rgba(3, 9, 15, 0.42) 72%, rgba(2, 6, 10, 0.62) 100%);
+    opacity: 1;
+    transition: opacity 560ms ease, visibility 560ms ease;
+  }
+  #vault-gate.is-unlocked {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .vault-card {
+    width: min(340px, 100%);
+    padding: 28px 22px 24px;
+    border-radius: 22px;
+    background: rgba(8, 22, 31, 0.78);
+    border: 1px solid rgba(232, 200, 134, 0.32);
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 232, 179, 0.14);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .vault-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: rgba(232, 200, 134, 0.86);
+  }
+  .vault-badge::before, .vault-badge::after {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232, 200, 134, 0.65), transparent);
+  }
+  .vault-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #fff3d6;
+  }
+  .vault-sub {
+    margin: -4px 0 2px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: rgba(246, 235, 212, 0.72);
+  }
+  #vault-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  #vault-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 15px;
+    border-radius: 13px;
+    border: 1px solid rgba(232, 200, 134, 0.36);
+    background: rgba(4, 13, 20, 0.76);
+    color: #fff6e0;
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 0.08em;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  #vault-input::placeholder {
+    color: rgba(246, 235, 212, 0.38);
+    font-size: 13.5px;
+    letter-spacing: 0.04em;
+  }
+  #vault-input:focus {
+    border-color: rgba(255, 214, 122, 0.82);
+    box-shadow: 0 0 0 3px rgba(255, 214, 122, 0.16);
+  }
+  #vault-submit {
+    width: 100%;
+    height: 46px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 214, 122, 0.58);
+    background: linear-gradient(135deg, rgba(255, 211, 122, 0.28), rgba(232, 168, 76, 0.22));
+    color: #fff6e2;
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  #vault-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  #vault-msg {
+    min-height: 18px;
+    margin: 0;
+    font-size: 12px;
+    color: #ff9c9c;
+  }
+  #vault-msg.is-info {
+    color: rgba(255, 224, 152, 0.85);
+  }
+  .vault-note {
+    margin: 0;
+    font-size: 11px;
+    color: rgba(246, 235, 212, 0.45);
+  }
+  @keyframes vaultShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+  .vault-card.is-shake {
+    animation: vaultShake 360ms ease;
+  }
+</style>
+</head>
+<body class="vault-locked">
+<main>
+  <header>
+    <div class="seal" id="seal-text" aria-hidden="true"></div>
+    <div id="scatter-quote" aria-hidden="true">
+      <p class="quote-line" id="quote-line"></p>
+    </div>
+  </header>
+  <canvas id="scene" tabindex="0" aria-label="3D粒子圣诞树，散开后漂浮28张回忆照片，可点击或手势捏合抓取并随机播放音频"></canvas>
+
+  <div id="preview-wrap" hidden>
+    <video id="preview" autoplay muted playsinline webkit-playsinline aria-hidden="true"></video>
+    <div id="gesture-badge">等待手势</div>
+    <div id="open-meter" aria-hidden="true"><div id="open-fill"></div></div>
+  </div>
+
+  <div id="fist-close-bar" role="status" aria-live="polite">
+    <span>握拳收回照片</span>
+    <div class="fist-meter"><div id="fist-fill"></div></div>
+  </div>
+
+  <footer>
+    <div class="controls">
+      <button id="camera" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+        <span id="camera-label">手势模式</span>
+      </button>
+      <button id="scatter-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.2 2.2m8.4 8.4 2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/>
+          <circle cx="12" cy="12" r="2.2"/>
+        </svg>
+        <span id="scatter-label">散开星海</span>
+      </button>
+      <button id="bgm-btn" type="button" aria-pressed="true" title="圣诞背景音乐 (Jingle Bells)" aria-label="开关圣诞背景音乐">
+        <svg id="bgm-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/>
+          <circle cx="18" cy="16" r="3"/>
+        </svg>
+        <svg id="bgm-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M9 18V5l12-2v10"/>
+          <circle cx="6" cy="18" r="3"/>
+          <path d="m2 2 20 20"/>
+        </svg>
+      </button>
+      <button id="color" type="button" title="切换灯色" aria-label="切换灯色，当前为暖金星海">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18h6m-5 4h4m-2-20a7 7 0 0 0-4.4 12.4c.7.6 1.4 1.5 1.4 2.6h6c0-1.1.7-2 1.4-2.6A7 7 0 0 0 12 2z"/>
+        </svg>
+      </button>
+      <button id="reset" type="button" title="重置视角" aria-label="重置视角">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 1 2.6 6.3M3 4v8h8"/>
+        </svg>
+      </button>
+    </div>
+    <p id="status" role="status">轻触屏幕开启圣诞音乐 · 散开圣诞树探索漂浮照片</p>
+  </footer>
+</main>
+
+<div id="photo-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="回忆照片与留声">
+  <div class="modal-card" id="modal-card">
+    <div class="modal-top">
+      <div class="photo-meta">
+        <span class="photo-index" id="photo-index">01 / 28</span>
+        <span class="modal-gesture-tip" id="modal-gesture-tip">左右滑动切换 · 下滑收回</span>
+      </div>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="关闭照片">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="photo-stage">
+      <button type="button" class="nav-arrow" id="prev-photo" aria-label="上一张照片">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+      <img id="modal-photo" src="" alt="回忆照片">
+      <button type="button" class="nav-arrow" id="next-photo" aria-label="下一张照片">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="audio-dock" id="audio-dock">
+      <div class="audio-row">
+        <div class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="track-info">
+          <div id="track-title">星光留声</div>
+          <div id="track-sub">0:00 / 0:00</div>
+        </div>
+        <div class="audio-actions">
+          <button type="button" id="audio-toggle" aria-label="播放或暂停音频">
+            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l11.02-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"/>
+            </svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.4"/>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.4"/>
+            </svg>
+            <span id="audio-toggle-label">暂停</span>
+          </button>
+          <button type="button" id="audio-next" title="随机换一首" aria-label="随机换一首音频">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+            </svg>
+            <span>换一首</span>
+          </button>
+        </div>
+      </div>
+      <div class="progress-wrap" id="progress-wrap" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-track"><div id="audio-progress"></div></div>
+      </div>
+    </div>
+    <div class="modal-hint" id="modal-hint">每次打开随机抽取一段星光留声</div>
+  </div>
+</div>
+
+
+<div id="vault-gate" role="dialog" aria-modal="true" aria-label="专属圣诞口令验证">
+  <div class="vault-card" id="vault-card">
+    <div class="vault-badge">MERRY CHRISTMAS</div>
+    <h1 class="vault-title">有一份圣诞惊喜给你</h1>
+    <form id="vault-form" autocomplete="off">
+      <input id="vault-input" type="password" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="请输入专属口令" aria-label="专属口令">
+      <button id="vault-submit" type="submit">点亮圣诞树</button>
+    </form>
+    <p id="vault-msg" role="alert" aria-live="polite"></p>
+    <p class="vault-note">照片与留声均已端到端加密 · 仅凭口令本地解密</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const VAULT_CFG = {"vault":"assets/enc/vault.enc","saltB64":"Wh/QOe4eDA1Mt9g1Sy8vPA==","iterations":150000,"caseInsensitive":true};
+
+  let PHOTO_LIST = [];
+  let TRACK_LIST = [];
+  let vaultUnlocked = false;
+  let vaultKey = null;
+  const decryptedBlobCache = new Map();
+  const decryptedPromiseCache = new Map();
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deriveVaultKey(passphrase) {
+    const norm = VAULT_CFG.caseInsensitive
+      ? String(passphrase || "").trim().toLowerCase()
+      : String(passphrase || "").trim();
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(norm),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: b64ToBytes(VAULT_CFG.saltB64),
+        iterations: VAULT_CFG.iterations,
+        hash: "SHA-256",
+      },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+  }
+
+  async function decryptBinaryAsset(url, key = vaultKey) {
+    const res = await fetch(url, { cache: "force-cache" });
+    if (!res.ok) throw new Error("ASSET_FETCH_" + res.status);
+    const raw = new Uint8Array(await res.arrayBuffer());
+    if (raw.length < 28) throw new Error("ASSET_CORRUPT");
+    const iv = raw.slice(0, 12);
+    const body = raw.slice(12);
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, body);
+  }
+
+  function decryptToBlobUrl(url, mimeType) {
+    if (decryptedBlobCache.has(url)) return Promise.resolve(decryptedBlobCache.get(url));
+    if (decryptedPromiseCache.has(url)) return decryptedPromiseCache.get(url);
+    const p = decryptBinaryAsset(url)
+      .then((plainBuf) => {
+        const blobUrl = URL.createObjectURL(new Blob([plainBuf], { type: mimeType }));
+        decryptedBlobCache.set(url, blobUrl);
+        decryptedPromiseCache.delete(url);
+        return blobUrl;
+      })
+      .catch((err) => {
+        decryptedPromiseCache.delete(url);
+        throw err;
+      });
+    decryptedPromiseCache.set(url, p);
+    return p;
+  }
+
+  const canvas = document.querySelector("#scene");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const statusEl = document.querySelector("#status");
+  const scatterQuoteEl = document.querySelector("#scatter-quote");
+  const cameraBtn = document.querySelector("#camera");
+  const cameraLabel = document.querySelector("#camera-label");
+  const scatterBtn = document.querySelector("#scatter-btn");
+  const scatterLabel = document.querySelector("#scatter-label");
+  const bgmBtn = document.querySelector("#bgm-btn");
+  const bgmIconOn = document.querySelector("#bgm-icon-on");
+  const bgmIconOff = document.querySelector("#bgm-icon-off");
+  const colorBtn = document.querySelector("#color");
+  const resetBtn = document.querySelector("#reset");
+  const previewWrap = document.querySelector("#preview-wrap");
+  const preview = document.querySelector("#preview");
+  const gestureBadge = document.querySelector("#gesture-badge");
+  const openFill = document.querySelector("#open-fill");
+  const fistCloseBar = document.querySelector("#fist-close-bar");
+  const fistFill = document.querySelector("#fist-fill");
+
+  // Modal & Audio DOM
+  const modalEl = document.querySelector("#photo-modal");
+  const modalCard = document.querySelector("#modal-card");
+  const modalPhoto = document.querySelector("#modal-photo");
+  const modalCloseBtn = document.querySelector("#modal-close");
+  const photoIndexEl = document.querySelector("#photo-index");
+  const modalGestureTip = document.querySelector("#modal-gesture-tip");
+  const modalHintEl = document.querySelector("#modal-hint");
+  const prevPhotoBtn = document.querySelector("#prev-photo");
+  const nextPhotoBtn = document.querySelector("#next-photo");
+  const audioDock = document.querySelector("#audio-dock");
+  const trackTitleEl = document.querySelector("#track-title");
+  const trackSubEl = document.querySelector("#track-sub");
+  const audioToggleBtn = document.querySelector("#audio-toggle");
+  const audioToggleLabel = document.querySelector("#audio-toggle-label");
+  const iconPlay = document.querySelector("#icon-play");
+  const iconPause = document.querySelector("#icon-pause");
+  const audioNextBtn = document.querySelector("#audio-next");
+  const progressWrap = document.querySelector("#progress-wrap");
+  const audioProgress = document.querySelector("#audio-progress");
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  function roundedRectPath(context, x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    context.beginPath();
+    context.moveTo(x + rad, y);
+    context.lineTo(x + w - rad, y);
+    context.quadraticCurveTo(x + w, y, x + w, y + rad);
+    context.lineTo(x + w, y + h - rad);
+    context.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    context.lineTo(x + rad, y + h);
+    context.quadraticCurveTo(x, y + h, x, y + h - rad);
+    context.lineTo(x, y + rad);
+    context.quadraticCurveTo(x, y, x + rad, y);
+    context.closePath();
+  }
+
+  let seed = 20261225;
+  function rand() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  const themes = [
+    {
+      name: "暖金星海",
+      accent: "#ffd37a",
+      foliage: ["#1d7c58", "#2fa474", "#55c994", "#9ae6be", "#165c44"],
+      ribbon: ["#ffd57a", "#fff1c2", "#f5a756"],
+      text: ["#fff5d6", "#ffda7d", "#ffbf5e"],
+      ornaments: ["#ff6d7a", "#ffd378", "#8ce8ff", "#fff3d1"],
+      star: ["#fffbe6", "#ffe28a", "#ffb74d"],
+      ring: ["#62c7a2", "#ffd685", "#9be7d0"]
+    },
+    {
+      name: "冰蓝极光",
+      accent: "#90e4ff",
+      foliage: ["#16627a", "#268fa8", "#5ec9de", "#b6f2ff", "#12485e"],
+      ribbon: ["#a6ecff", "#e8fbff", "#88b8ff"],
+      text: ["#f0fbff", "#9ce8ff", "#b7c9ff"],
+      ornaments: ["#ffffff", "#85dfff", "#b3a8ff", "#ffdca2"],
+      star: ["#ffffff", "#c2f2ff", "#8ec8ff"],
+      ring: ["#68d4f0", "#b8efff", "#8caeff"]
+    },
+    {
+      name: "梦幻彩灯",
+      accent: "#ff99b8",
+      foliage: ["#1e7f5c", "#2ca676", "#5cd19e", "#8ee2bd", "#175e46"],
+      ribbon: ["#ff8da8", "#ffd472", "#7cf0ca", "#9eb8ff"],
+      text: ["#fff3db", "#ffcf75", "#ff9bb5", "#9aefff"],
+      ornaments: ["#ff6f91", "#ffd166", "#70f0c6", "#9ab4ff"],
+      star: ["#fff7d9", "#ffd875", "#ff9fb6"],
+      ring: ["#ff9eb8", "#7ce8c8", "#ffd884"]
+    }
+  ];
+
+  let themeIndex = 0;
+  let flashUntil = 0;
+
+  const spriteCache = new Map();
+  function getGlowSprite(hex, crisp) {
+    const key = hex + (crisp ? ":c" : ":s");
+    if (spriteCache.has(key)) return spriteCache.get(key);
+    const size = 48;
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d");
+    const r = size / 2;
+    const grad = g.createRadialGradient(r, r, 0, r, r, r);
+    if (crisp) {
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.24, hex + "ff");
+      grad.addColorStop(0.55, hex + "66");
+      grad.addColorStop(1, hex + "00");
+    } else {
+      grad.addColorStop(0, "#ffffffe8");
+      grad.addColorStop(0.18, hex + "dd");
+      grad.addColorStop(0.48, hex + "48");
+      grad.addColorStop(1, hex + "00");
+    }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    spriteCache.set(key, c);
+    return c;
+  }
+
+  function coneRadius(y) {
+    const t = clamp((y + 230) / 415, 0, 1);
+    const tierWave = 1 + 0.13 * Math.sin(t * Math.PI * 12.5) * (0.25 + 0.75 * t);
+    return (8 + Math.pow(t, 0.96) * 168) * tierWave;
+  }
+
+  const particles = [];
+  const textRibbonAnchors = [];
+
+  function addParticle(p) {
+    const dist = Math.hypot(p.hx, p.hy * 0.85, p.hz);
+    const angle = Math.atan2(p.hz, p.hx) + (rand() - 0.5) * 2.1;
+    const elev = (rand() - 0.5) * Math.PI * 0.92;
+    const burstR = lerp(220, 470, rand()) + dist * 0.45;
+    p.sx = Math.cos(elev) * Math.cos(angle) * burstR;
+    p.sy = Math.sin(elev) * burstR * 0.88 + (rand() - 0.5) * 90;
+    p.sz = Math.cos(elev) * Math.sin(angle) * burstR;
+    p.swirl = (rand() < 0.5 ? -1 : 1) * lerp(0.55, 1.85, rand());
+    p.phase = rand() * Math.PI * 2;
+    p.twinkle = lerp(1.2, 3.6, rand());
+    p.delay = lerp(0, 0.22, rand());
+    particles.push(p);
+  }
+
+  for (let i = 0; i < 1420; i++) {
+    const u = Math.pow(rand(), 0.72);
+    const y = lerp(-224, 184, u);
+    const maxR = coneRadius(y);
+    const shell = Math.pow(rand(), 0.42);
+    const r = maxR * lerp(0.28, 1.03, shell);
+    const theta = rand() * Math.PI * 2;
+    addParticle({
+      kind: "foliage",
+      colorSlot: Math.floor(rand() * 5),
+      hx: Math.cos(theta) * r,
+      hy: y + (rand() - 0.5) * 7,
+      hz: Math.sin(theta) * r,
+      size: lerp(4.2, 9.2, rand()) * lerp(0.76, 1.06, u),
+      alpha: lerp(0.56, 0.96, shell),
+      crisp: false
+    });
+  }
+
+  for (let strand = 0; strand < 2; strand++) {
+    const count = 180;
+    const offset = strand * Math.PI;
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const y = lerp(-212, 178, t);
+      const r = coneRadius(y) + 6;
+      const theta = offset + t * Math.PI * 8.5;
+      addParticle({
+        kind: "ribbon",
+        colorSlot: i % 4,
+        hx: Math.cos(theta) * r,
+        hy: y,
+        hz: Math.sin(theta) * r,
+        size: lerp(7.5, 12.5, rand()),
+        alpha: 0.95,
+        crisp: true
+      });
+    }
+  }
+
+  for (let i = 0; i < 96; i++) {
+    const t = lerp(0.14, 0.96, rand());
+    const y = lerp(-222, 180, t);
+    const r = coneRadius(y) + 4;
+    const theta = rand() * Math.PI * 2;
+    const normTheta = Math.atan2(Math.sin(theta), Math.cos(theta));
+    if (y > -34 && y < 74 && Math.abs(normTheta - Math.PI / 2) < 1.1) continue;
+    addParticle({
+      kind: "ornaments",
+      colorSlot: i % 4,
+      hx: Math.cos(theta) * r,
+      hy: y,
+      hz: Math.sin(theta) * r,
+      size: lerp(13, 21, rand()),
+      alpha: 0.98,
+      crisp: true
+    });
+  }
+
+  const starY = -246;
+  for (let i = 0; i < 150; i++) {
+    const arm = Math.floor(rand() * 5);
+    const edge = rand() < 0.72;
+    const a0 = arm * (Math.PI * 2 / 5) - Math.PI / 2;
+    const a1 = a0 + Math.PI / 5;
+    const a2 = a0 - Math.PI / 5;
+    const outerR = 30;
+    const innerR = 12;
+    let sx, sy;
+    if (edge) {
+      const sideAngle = rand() < 0.5 ? a1 : a2;
+      const frac = rand();
+      sx = lerp(Math.cos(a0) * outerR, Math.cos(sideAngle) * innerR, frac);
+      sy = lerp(Math.sin(a0) * outerR, Math.sin(sideAngle) * innerR, frac);
+    } else {
+      const rad = Math.pow(rand(), 0.6) * innerR * 1.15;
+      const ang = rand() * Math.PI * 2;
+      sx = Math.cos(ang) * rad;
+      sy = Math.sin(ang) * rad;
+    }
+    const sz = (rand() - 0.5) * 14 * (1 - Math.hypot(sx, sy) / 36);
+    addParticle({
+      kind: "star",
+      colorSlot: i % 3,
+      hx: sx,
+      hy: starY + sy,
+      hz: sz,
+      size: lerp(5.4, 9.2, rand()),
+      alpha: 0.9,
+      crisp: true
+    });
+  }
+
+  for (let i = 0; i < 170; i++) {
+    const theta = rand() * Math.PI * 2;
+    const r = lerp(55, 210, Math.pow(rand(), 0.75));
+    addParticle({
+      kind: "ring",
+      colorSlot: i % 3,
+      hx: Math.cos(theta) * r,
+      hy: 198 + (rand() - 0.5) * 14,
+      hz: Math.sin(theta) * r,
+      size: lerp(5, 10, rand()),
+      alpha: lerp(0.35, 0.8, rand()),
+      crisp: false
+    });
+  }
+
+  function buildIceRibbon(text) {
+    if (!text) return;
+    const off = document.createElement("canvas");
+    off.width = 560;
+    off.height = 120;
+    const g = off.getContext("2d");
+    g.clearRect(0, 0, off.width, off.height);
+    g.fillStyle = "#ffffff";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = '400 74px "Helvetica Neue", Arial, sans-serif';
+
+    const xPositions = [52, 108, 172, 238, 304, 370, 436, 502];
+    for (let i = 0; i < text.length; i++) {
+      const x = xPositions[i] !== undefined ? xPositions[i] : lerp(52, 502, i / Math.max(1, text.length - 1));
+      g.fillText(text[i], x, 62);
+    }
+
+    const img = g.getImageData(0, 0, off.width, off.height).data;
+    const ribbonPos = (u, vOffset) => {
+      const phi = lerp(-0.82, 0.82, u);
+      const baseY = lerp(2, 16, u) + 14 * 4 * u * (1 - u);
+      const y = baseY + vOffset;
+      const r = coneRadius(y) + 28;
+      return { x: Math.sin(phi) * r, y, z: Math.cos(phi) * r };
+    };
+
+    const wireSteps = 44;
+    for (let i = 0; i <= wireSteps; i++) {
+      const u = i / wireSteps;
+      const topPt = ribbonPos(u, -25);
+      const botPt = ribbonPos(u, 25);
+      textRibbonAnchors.push({ u, topPt, botPt });
+      if (i % 2 === 0) {
+        addParticle({
+          kind: "text", colorSlot: i % 4,
+          hx: topPt.x, hy: topPt.y, hz: topPt.z,
+          size: 5.8, alpha: 0.78, crisp: true, isLetter: true
+        });
+        addParticle({
+          kind: "text", colorSlot: (i + 1) % 4,
+          hx: botPt.x, hy: botPt.y, hz: botPt.z,
+          size: 5.2, alpha: 0.66, crisp: true, isLetter: true
+        });
+      }
+    }
+
+    const stepX = 3;
+    const stepY = 3;
+    let letterIndex = 0;
+    for (let py = 12; py < off.height - 10; py += stepY) {
+      for (let px = 14; px < off.width - 12; px += stepX) {
+        const a = img[(py * off.width + px) * 4 + 3];
+        if (a > 140) {
+          const u = (px - 18) / (off.width - 36);
+          const v = (py - 62) / 50;
+          const pt = ribbonPos(u, v * 28);
+          addParticle({
+            kind: "text", colorSlot: letterIndex++ % 4,
+            hx: pt.x, hy: pt.y, hz: pt.z,
+            size: 4.8, alpha: 0.92, crisp: true, isLetter: true
+          });
+        }
+      }
+    }
+  }
+  // Deferred until vault unlocks
+
+  // Build 3D Floating Photo Nodes after vault unlock
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const photoNodes = [];
+
+  function populatePhotoNodes(list) {
+    photoNodes.length = 0;
+    const n = list.length;
+    for (let idx = 0; idx < n; idx++) {
+      const item = list[idx];
+      const t = (idx + 0.5) / n;
+      const hy = lerp(-165, 145, t);
+      const hAngle = idx * goldenAngle;
+      const hr = coneRadius(hy) * 0.52;
+      const hx = Math.cos(hAngle) * hr;
+      const hz = Math.sin(hAngle) * hr;
+
+      const shell = idx % 3;
+      const yNorm = 1 - 2 * t;
+      const sy = -yNorm * 176 + 18 + (rand() - 0.5) * 24;
+      const ringProfile = Math.sqrt(Math.max(0.24, 1 - yNorm * yNorm * 0.62));
+      const baseOrbitR = shell === 0 ? 152 : shell === 1 ? 205 : 250;
+      const orbitR = baseOrbitR * ringProfile + (rand() - 0.5) * 18;
+      const theta = idx * goldenAngle + (shell * 0.35);
+
+      const sx = Math.sin(theta) * orbitR;
+      const sz = Math.cos(theta) * orbitR;
+
+      const img = new Image();
+      img.decoding = "async";
+
+      const cardAspect = clamp(item.aspect, 0.62, 1.0);
+      const baseH = shell === 0 ? 74 : shell === 1 ? 68 : 64;
+      const baseW = baseH * cardAspect;
+
+      photoNodes.push({
+        index: idx,
+        id: item.id,
+        thumb: item.thumb,
+        full: item.full,
+        thumbBlobUrl: "",
+        fullBlobUrl: "",
+        aspect: item.aspect,
+        img,
+        hx, hy, hz,
+        sx, sy, sz,
+        baseW,
+        baseH,
+        tilt: (rand() - 0.5) * 0.19,
+        phase: rand() * Math.PI * 2,
+        bobSpeed: lerp(0.85, 1.45, rand()),
+        bobAmp: lerp(6, 12, rand()),
+        delay: lerp(0.05, 0.28, rand()),
+        orbitDrift: (idx % 2 === 0 ? 1 : -1) * lerp(0.035, 0.07, rand())
+      });
+    }
+    // Decrypt all thumbnails in parallel batches
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < photoNodes.length) {
+        const node = photoNodes[cursor++];
+        try {
+          const url = await decryptToBlobUrl(node.thumb, "image/jpeg");
+          node.thumbBlobUrl = url;
+          node.img.src = url;
+        } catch {}
+      }
+    };
+    const concurrency = Math.min(6, photoNodes.length);
+    for (let w = 0; w < concurrency; w++) worker();
+  }
+
+  const fullImageCache = new Map();
+  function preloadFull(photo) {
+    if (!photo) return null;
+    if (fullImageCache.has(photo.full)) return fullImageCache.get(photo.full);
+    const im = new Image();
+    im.decoding = "async";
+    fullImageCache.set(photo.full, im);
+    decryptToBlobUrl(photo.full, "image/jpeg")
+      .then((blobUrl) => {
+        photo.fullBlobUrl = blobUrl;
+        im.src = blobUrl;
+      })
+      .catch(() => {
+        fullImageCache.delete(photo.full);
+      });
+    return im;
+  }
+
+  // =========================================================
+  // Unified Single-Audio Engine (iOS Safari Native, Zero Blob Stall)
+  // =========================================================
+  const BGM_SRC = "assets/audio/bgm-jingle-bells.mp3";
+  const BGM_TARGET_VOL = 0.55;
+  const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+  const audioEl = new Audio();
+  audioEl.preload = "auto";
+  audioEl.playsInline = true;
+  audioEl.setAttribute("playsinline", "");
+  audioEl.setAttribute("webkit-playsinline", "");
+
+  let audioMode = "idle"; // "idle" | "bgm" | "photo"
+  let bgmEnabled = true;
+  let savedBgmTime = 0;
+  let pendingBgmSeek = 0;
+  let bgmFadeRaf = 0;
+  let bgmStarting = false;
+
+  let audioUnlocked = false;
+  let shuffleQueue = [];
+  let currentTrack = null;
+  let lastTrackId = -1;
+  let audioBlocked = false;
+  let audioLoading = false;
+  let seekingAudio = false;
+  let loadingTimer = 0;
+
+  const warmedUrls = new Set();
+
+  function ensureShuffleQueue() {
+    if (shuffleQueue.length) return;
+    shuffleQueue = TRACK_LIST.slice();
+    for (let i = shuffleQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffleQueue[i];
+      shuffleQueue[i] = shuffleQueue[j];
+      shuffleQueue[j] = tmp;
+    }
+    if (shuffleQueue.length > 1 && shuffleQueue[shuffleQueue.length - 1].id === lastTrackId) {
+      const swap = shuffleQueue[0];
+      shuffleQueue[0] = shuffleQueue[shuffleQueue.length - 1];
+      shuffleQueue[shuffleQueue.length - 1] = swap;
+    }
+  }
+
+  function warmHttpCache(src) {
+    if (!src || !vaultKey || warmedUrls.has(src) || location.protocol === "file:" || !window.fetch) return;
+    warmedUrls.add(src);
+    decryptToBlobUrl(src, "audio/mpeg").catch(() => {
+      warmedUrls.delete(src);
+    });
+  }
+
+  function warmNextTracks(count = 2) {
+    ensureShuffleQueue();
+    for (let i = 1; i <= Math.min(count, shuffleQueue.length); i++) {
+      const t = shuffleQueue[shuffleQueue.length - i];
+      setTimeout(() => {
+        if (!document.hidden && !audioLoading) warmHttpCache(t.src);
+      }, i * 500);
+    }
+  }
+
+  function syncBgmUI() {
+    const playing = audioMode === "bgm" && !audioEl.paused && !audioEl.ended;
+    bgmBtn.setAttribute("aria-pressed", String(bgmEnabled));
+    bgmBtn.classList.toggle("is-playing", bgmEnabled && playing);
+    bgmIconOn.hidden = !bgmEnabled;
+    bgmIconOff.hidden = bgmEnabled;
+    bgmBtn.setAttribute("aria-label", bgmEnabled ? "静音圣诞背景音乐" : "开启圣诞背景音乐");
+  }
+
+  function fadeVolume(fromVol, toVol, durationMs) {
+    cancelAnimationFrame(bgmFadeRaf);
+    const start = performance.now();
+    try { audioEl.volume = clamp(fromVol, 0, 1); } catch {}
+    function step(now) {
+      if (audioMode !== "bgm" || audioEl.paused) return;
+      const t = clamp((now - start) / Math.max(1, durationMs), 0, 1);
+      try { audioEl.volume = clamp(lerp(fromVol, toVol, t), 0, 1); } catch {}
+      if (t < 1) bgmFadeRaf = requestAnimationFrame(step);
+    }
+    bgmFadeRaf = requestAnimationFrame(step);
+  }
+
+  function startBgm(fadeIn = true) {
+    if (!vaultUnlocked || !bgmEnabled || modalOpen) return;
+    if (audioMode === "bgm" && (!audioEl.paused || bgmStarting)) return;
+
+    cancelAnimationFrame(bgmFadeRaf);
+    clearTimeout(loadingTimer);
+    audioLoading = false;
+    audioBlocked = false;
+    audioMode = "bgm";
+    bgmStarting = true;
+
+    const alreadyBgmSrc = audioEl.src && audioEl.src.indexOf(BGM_SRC) !== -1;
+    audioEl.loop = true;
+    audioEl.muted = false;
+    if (!alreadyBgmSrc) {
+      pendingBgmSeek = savedBgmTime > 0.5 ? savedBgmTime : 0;
+      audioEl.src = BGM_SRC;
+    } else if (savedBgmTime > 0.5 && Math.abs(audioEl.currentTime - savedBgmTime) > 1.5) {
+      try { audioEl.currentTime = savedBgmTime; } catch {}
+    }
+
+    try { audioEl.volume = fadeIn ? 0.08 : BGM_TARGET_VOL; } catch {}
+    syncBgmUI();
+
+    const p = audioEl.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        bgmStarting = false;
+        audioUnlocked = true;
+        if (modalOpen || !bgmEnabled || audioMode !== "bgm") {
+          if (audioMode === "bgm") audioEl.pause();
+          syncBgmUI();
+          return;
+        }
+        if (fadeIn) fadeVolume(0.08, BGM_TARGET_VOL, 500);
+        syncBgmUI();
+        if (!session && statusEl.textContent.startsWith("轻触屏幕开启圣诞音乐")) {
+          setStatus(targetDispersion > 0.5
+            ? "星海已散开 · 点任意照片查看并听留声"
+            : "♪ Jingle Bells · 单指拖动旋转或散开看照片");
+        }
+        // Gently warm the next 2 photo tracks in HTTP cache once BGM is rolling
+        warmNextTracks(2);
+      }).catch(() => {
+        bgmStarting = false;
+        if (audioMode === "bgm") audioMode = "idle";
+        syncBgmUI();
+      });
+    } else {
+      bgmStarting = false;
+      syncBgmUI();
+    }
+  }
+
+  function pauseBgmForPhoto() {
+    cancelAnimationFrame(bgmFadeRaf);
+    bgmStarting = false;
+    if (audioMode === "bgm") {
+      if (Number.isFinite(audioEl.currentTime) && audioEl.currentTime > 0) {
+        savedBgmTime = audioEl.currentTime;
+      }
+      audioEl.pause();
+    }
+    syncBgmUI();
+  }
+
+  function resumeBgmIfAllowed() {
+    if (bgmEnabled && !modalOpen && !document.hidden) {
+      startBgm(true);
+    } else {
+      syncBgmUI();
+    }
+  }
+
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    if (bgmEnabled && !modalOpen) {
+      startBgm(true);
+      return;
+    }
+    audioUnlocked = true;
+    try {
+      audioMode = "idle";
+      audioEl.loop = false;
+      audioEl.muted = true;
+      audioEl.src = SILENT_WAV;
+      const p = audioEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (!modalOpen && audioMode === "idle") {
+            audioEl.pause();
+            audioEl.currentTime = 0;
+          }
+          audioEl.muted = false;
+        }).catch(() => {
+          audioEl.muted = false;
+          audioUnlocked = false;
+        });
+      } else {
+        audioEl.pause();
+        audioEl.muted = false;
+      }
+    } catch {
+      audioEl.muted = false;
+      audioUnlocked = false;
+    }
+  }
+
+  bgmBtn.addEventListener("click", () => {
+    if (bgmEnabled && (audioMode === "bgm" && !audioEl.paused || modalOpen)) {
+      bgmEnabled = false;
+      cancelAnimationFrame(bgmFadeRaf);
+      if (audioMode === "bgm") {
+        if (Number.isFinite(audioEl.currentTime) && audioEl.currentTime > 0) {
+          savedBgmTime = audioEl.currentTime;
+        }
+        audioEl.pause();
+      }
+      syncBgmUI();
+      if (!session) setStatus("圣诞背景音乐已静音 · 再点音符可重新开启");
+    } else {
+      bgmEnabled = true;
+      syncBgmUI();
+      if (!modalOpen) {
+        startBgm(false);
+        if (!session) setStatus("♪ Jingle Bells 已开启 · 散开圣诞树探索漂浮照片");
+      }
+    }
+  });
+
+  function handleFirstGesture(e) {
+    if (!vaultUnlocked || modalOpen || !bgmEnabled) return;
+    if (e.target && e.target.closest && e.target.closest("#bgm-btn")) return;
+    if (audioMode === "bgm" && !audioEl.paused) return;
+    // If touching directly on a floating photo card, let the photo open directly without starting BGM first
+    if (e.type === "touchend" && e.changedTouches && e.changedTouches[0] && e.target === canvas) {
+      const t = e.changedTouches[0];
+      if (hitTestPhoto(t.clientX, t.clientY, 14)) return;
+    }
+    startBgm(true);
+  }
+
+  function nextRandomTrack() {
+    ensureShuffleQueue();
+    const chosen = shuffleQueue.pop();
+    lastTrackId = chosen.id;
+    ensureShuffleQueue();
+    return chosen;
+  }
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  function syncAudioUI() {
+    const isPhoto = audioMode === "photo";
+    const playing = isPhoto && !audioEl.paused && !audioEl.ended && !!currentTrack && !audioLoading;
+    audioDock.classList.toggle("is-playing", playing);
+    iconPlay.hidden = playing || audioLoading;
+    iconPause.hidden = !(playing || audioLoading);
+    if (audioBlocked && !playing) {
+      audioToggleLabel.textContent = "点此播音";
+      audioToggleBtn.classList.add("needs-tap");
+    } else if (audioLoading) {
+      audioToggleLabel.textContent = "加载中";
+      audioToggleBtn.classList.remove("needs-tap");
+    } else {
+      audioToggleLabel.textContent = playing ? "暂停" : "播放";
+      audioToggleBtn.classList.remove("needs-tap");
+    }
+    const dur = (isPhoto && Number.isFinite(audioEl.duration) && audioEl.duration > 0)
+      ? audioEl.duration
+      : (currentTrack ? currentTrack.duration : 0);
+    const cur = (isPhoto && Number.isFinite(audioEl.currentTime)) ? audioEl.currentTime : 0;
+    trackSubEl.textContent = audioLoading
+      ? ("缓冲中… · " + formatTime(dur))
+      : (formatTime(cur) + " / " + formatTime(dur));
+    const pct = dur > 0 ? clamp((cur / dur) * 100, 0, 100) : 0;
+    audioProgress.style.width = pct.toFixed(1) + "%";
+    progressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+  }
+
+  function playRandomTrack() {
+    if (!TRACK_LIST.length || !vaultKey) return false;
+    cancelAnimationFrame(bgmFadeRaf);
+    clearTimeout(loadingTimer);
+    const track = nextRandomTrack();
+    currentTrack = track;
+    audioMode = "photo";
+    bgmStarting = false;
+    pendingBgmSeek = 0;
+    audioBlocked = false;
+    trackTitleEl.textContent = track.title;
+
+    const startBlobPlayback = (blobUrl) => {
+      if (audioMode !== "photo" || currentTrack !== track) return;
+      audioLoading = false;
+      audioEl.loop = false;
+      audioEl.muted = false;
+      try { audioEl.volume = 1; } catch {}
+      audioEl.src = blobUrl;
+      try { audioEl.currentTime = 0; } catch {}
+
+      loadingTimer = setTimeout(() => {
+        if (audioMode === "photo" && currentTrack === track && !audioEl.paused && audioEl.readyState < 3 && audioEl.currentTime === 0) {
+          audioLoading = true;
+          syncAudioUI();
+        }
+      }, 320);
+
+      syncBgmUI();
+      syncAudioUI();
+
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(() => {
+          audioUnlocked = true;
+          audioBlocked = false;
+          if (audioEl.readyState >= 3 || audioEl.currentTime > 0) {
+            clearTimeout(loadingTimer);
+            audioLoading = false;
+          }
+          syncAudioUI();
+        }).catch(() => {
+          clearTimeout(loadingTimer);
+          audioLoading = false;
+          audioBlocked = true;
+          syncAudioUI();
+        });
+      }
+      setTimeout(() => warmNextTracks(2), 900);
+    };
+
+    const cachedUrl = decryptedBlobCache.get(track.src);
+    if (cachedUrl) {
+      startBlobPlayback(cachedUrl);
+      return true;
+    }
+
+    audioLoading = true;
+    syncBgmUI();
+    syncAudioUI();
+    decryptToBlobUrl(track.src, "audio/mpeg")
+      .then((blobUrl) => {
+        startBlobPlayback(blobUrl);
+      })
+      .catch(() => {
+        if (audioMode === "photo" && currentTrack === track) {
+          audioLoading = false;
+          audioBlocked = true;
+          syncAudioUI();
+        }
+      });
+    return false;
+  }
+
+  function stopAudio() {
+    clearTimeout(loadingTimer);
+    if (audioMode === "photo") {
+      audioEl.pause();
+      audioMode = "idle";
+    }
+    audioBlocked = false;
+    audioLoading = false;
+    syncAudioUI();
+  }
+
+  audioEl.addEventListener("loadedmetadata", () => {
+    if (audioMode === "bgm" && pendingBgmSeek > 0.5) {
+      const target = pendingBgmSeek;
+      pendingBgmSeek = 0;
+      try {
+        if (Number.isFinite(audioEl.duration) && target < audioEl.duration - 1) {
+          audioEl.currentTime = target;
+        }
+      } catch {}
+    } else if (audioMode === "photo") {
+      syncAudioUI();
+    }
+  });
+  audioEl.addEventListener("timeupdate", () => {
+    if (audioMode === "bgm") {
+      if (Number.isFinite(audioEl.currentTime) && audioEl.currentTime > 0) {
+        savedBgmTime = audioEl.currentTime;
+      }
+      return;
+    }
+    if (audioMode === "photo") {
+      if (audioLoading && audioEl.currentTime > 0) {
+        clearTimeout(loadingTimer);
+        audioLoading = false;
+      }
+      if (!seekingAudio) syncAudioUI();
+    }
+  });
+  audioEl.addEventListener("waiting", () => {
+    if (audioMode === "photo" && modalOpen && currentTrack && !audioEl.paused) {
+      audioLoading = true;
+      syncAudioUI();
+    }
+  });
+  audioEl.addEventListener("playing", () => {
+    clearTimeout(loadingTimer);
+    audioLoading = false;
+    audioBlocked = false;
+    syncBgmUI();
+    if (audioMode === "photo") syncAudioUI();
+  });
+  audioEl.addEventListener("canplay", () => {
+    if (audioMode === "photo" && !audioEl.paused) {
+      clearTimeout(loadingTimer);
+      audioLoading = false;
+      syncAudioUI();
+    }
+  });
+  audioEl.addEventListener("play", () => {
+    syncBgmUI();
+    if (audioMode === "photo") syncAudioUI();
+  });
+  audioEl.addEventListener("pause", () => {
+    clearTimeout(loadingTimer);
+    audioLoading = false;
+    syncBgmUI();
+    if (audioMode === "photo") syncAudioUI();
+  });
+  audioEl.addEventListener("error", () => {
+    clearTimeout(loadingTimer);
+    audioLoading = false;
+    bgmStarting = false;
+    if (audioMode === "photo") {
+      audioBlocked = true;
+      syncAudioUI();
+    } else {
+      syncBgmUI();
+    }
+  });
+  audioEl.addEventListener("ended", () => {
+    if (audioMode === "photo" && modalOpen) {
+      playRandomTrack();
+    } else {
+      syncAudioUI();
+    }
+  });
+  syncBgmUI();
+
+  audioToggleBtn.addEventListener("click", () => {
+    if (!currentTrack || audioMode !== "photo") {
+      playRandomTrack();
+      return;
+    }
+    if (audioEl.paused) {
+      audioBlocked = false;
+      audioLoading = false;
+      audioEl.play().then(() => {
+        audioUnlocked = true;
+        syncAudioUI();
+      }).catch(() => {
+        audioBlocked = true;
+        syncAudioUI();
+      });
+    } else {
+      audioEl.pause();
+      syncAudioUI();
+    }
+  });
+
+  audioNextBtn.addEventListener("click", () => {
+    playRandomTrack();
+  });
+
+  function seekFromPointer(clientX) {
+    const rect = progressWrap.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+    const dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0)
+      ? audioEl.duration
+      : (currentTrack ? currentTrack.duration : 0);
+    if (dur > 0) {
+      audioEl.currentTime = ratio * dur;
+      syncAudioUI();
+    }
+  }
+  progressWrap.addEventListener("pointerdown", e => {
+    seekingAudio = true;
+    progressWrap.setPointerCapture(e.pointerId);
+    seekFromPointer(e.clientX);
+  });
+  progressWrap.addEventListener("pointermove", e => {
+    if (seekingAudio) seekFromPointer(e.clientX);
+  });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    progressWrap.addEventListener(ev, () => { seekingAudio = false; });
+  }
+
+  // =========================================================
+  // Photo Modal State & Swipe Interactions
+  // =========================================================
+  let modalOpen = false;
+  let activePhotoIndex = -1;
+  let modalOpenedAt = 0;
+
+  function openPhotoByIndex(index, opts = {}) {
+    const idx = ((index % photoNodes.length) + photoNodes.length) % photoNodes.length;
+    const node = photoNodes[idx];
+    activePhotoIndex = idx;
+    modalOpen = true;
+    modalOpenedAt = performance.now();
+
+    photoIndexEl.textContent = String(node.id).padStart(2, "0") + " / " + String(photoNodes.length).padStart(2, "0");
+    modalGestureTip.textContent = session ? "握拳收回 · 左右滑切图" : "左右滑动切换 · 下滑收回";
+    modalHintEl.textContent = opts.fromGesture
+      ? "已用手势抓出回忆 · 握拳或轻点空白处收回"
+      : "每次点开随机抽取一段星光留声";
+
+    // Pause Jingle Bells BGM immediately and start random photo track synchronously first (iOS Safari safe)
+    pauseBgmForPhoto();
+    const audioWasCached = playRandomTrack();
+
+    // Instant decrypted thumbnail first, then crisp decrypted full-res swap
+    if (node.thumbBlobUrl) {
+      modalPhoto.src = node.thumbBlobUrl;
+    } else {
+      modalPhoto.src = "";
+      decryptToBlobUrl(node.thumb, "image/jpeg").then((u) => {
+        node.thumbBlobUrl = u;
+        node.img.src = u;
+        if (modalOpen && activePhotoIndex === idx && !node.fullBlobUrl) {
+          modalPhoto.src = u;
+        }
+      }).catch(() => {});
+    }
+    const loadFullNow = () => {
+      if (!modalOpen || activePhotoIndex !== idx) return;
+      const fullImg = preloadFull(node);
+      if (node.fullBlobUrl && fullImg && fullImg.complete && fullImg.naturalWidth > 0) {
+        modalPhoto.src = node.fullBlobUrl;
+      } else if (fullImg) {
+        fullImg.onload = () => {
+          if (modalOpen && activePhotoIndex === idx && node.fullBlobUrl) {
+            modalPhoto.src = node.fullBlobUrl;
+          }
+        };
+      }
+    };
+    if (audioWasCached || node.fullBlobUrl) {
+      loadFullNow();
+    } else {
+      setTimeout(loadFullNow, 260);
+    }
+
+    // Preload neighbors gently after active media settles
+    setTimeout(() => {
+      if (modalOpen && activePhotoIndex === idx) {
+        preloadFull(photoNodes[(idx + 1) % photoNodes.length]);
+        preloadFull(photoNodes[(idx - 1 + photoNodes.length) % photoNodes.length]);
+      }
+    }, audioWasCached ? 450 : 1200);
+
+    modalEl.classList.add("is-open");
+    modalEl.setAttribute("aria-hidden", "false");
+    modalCard.style.transform = "";
+    modalCard.style.opacity = "";
+  }
+
+  function closePhotoModal() {
+    if (!modalOpen) return;
+    modalOpen = false;
+    activePhotoIndex = -1;
+    modalEl.classList.remove("is-open");
+    modalEl.setAttribute("aria-hidden", "true");
+    fistCloseBar.classList.remove("is-visible");
+    fistFill.style.width = "0%";
+    stopAudio();
+    resumeBgmIfAllowed();
+    // Brief grace window after closing via gesture so tree doesn't collapse immediately
+    gestureCloseGraceUntil = performance.now() + 950;
+  }
+
+  modalCloseBtn.addEventListener("click", closePhotoModal);
+  modalEl.addEventListener("click", e => {
+    if (e.target === modalEl) closePhotoModal();
+  });
+  prevPhotoBtn.addEventListener("click", () => openPhotoByIndex(activePhotoIndex - 1));
+  nextPhotoBtn.addEventListener("click", () => openPhotoByIndex(activePhotoIndex + 1));
+
+  // Swipe left/right to change photo, swipe down to dismiss
+  let cardSwipe = null;
+  modalCard.addEventListener("pointerdown", e => {
+    if (e.target.closest("button, .progress-wrap")) return;
+    cardSwipe = { id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, dy: 0, lock: null };
+    modalCard.setPointerCapture(e.pointerId);
+    modalCard.classList.add("is-dragging");
+  });
+  modalCard.addEventListener("pointermove", e => {
+    if (!cardSwipe || e.pointerId !== cardSwipe.id) return;
+    cardSwipe.dx = e.clientX - cardSwipe.startX;
+    cardSwipe.dy = e.clientY - cardSwipe.startY;
+    if (!cardSwipe.lock && (Math.abs(cardSwipe.dx) > 10 || Math.abs(cardSwipe.dy) > 10)) {
+      cardSwipe.lock = Math.abs(cardSwipe.dx) > Math.abs(cardSwipe.dy) ? "x" : "y";
+    }
+    if (cardSwipe.lock === "y" && cardSwipe.dy > 0) {
+      const fade = clamp(1 - cardSwipe.dy / 300, 0.35, 1);
+      modalCard.style.transform = `translateY(${cardSwipe.dy}px) scale(${lerp(1, 0.92, cardSwipe.dy / 280)})`;
+      modalCard.style.opacity = String(fade);
+    } else if (cardSwipe.lock === "x") {
+      modalCard.style.transform = `translateX(${cardSwipe.dx * 0.36}px) rotate(${cardSwipe.dx * 0.015}deg)`;
+    }
+  });
+  function endCardSwipe(e) {
+    if (!cardSwipe || e.pointerId !== cardSwipe.id) return;
+    const { dx, dy, lock } = cardSwipe;
+    cardSwipe = null;
+    modalCard.classList.remove("is-dragging");
+    modalCard.style.transform = "";
+    modalCard.style.opacity = "";
+    if (lock === "y" && dy > 82) {
+      closePhotoModal();
+    } else if (lock === "x" && Math.abs(dx) > 54) {
+      openPhotoByIndex(activePhotoIndex + (dx < 0 ? 1 : -1));
+    }
+  }
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    modalCard.addEventListener(ev, endCardSwipe);
+  }
+
+  // =========================================================
+  // Background Stars & Viewport Resize
+  // =========================================================
+  const bgStars = Array.from({ length: 85 }, () => ({
+    x: rand(),
+    y: rand(),
+    r: lerp(0.8, 2.2, rand()),
+    a: lerp(0.18, 0.68, rand()),
+    speed: lerp(0.008, 0.028, rand()),
+    phase: rand() * Math.PI * 2
+  }));
+
+  const quoteDust = Array.from({ length: 24 }, () => ({
+    u: rand() * 2 - 1, // -1..1 horizontal spread around quote
+    v: rand() * 2 - 1, // -1..1 vertical spread around quote
+    size: lerp(4.5, 11.5, rand()),
+    speed: lerp(0.7, 1.8, rand()),
+    driftX: lerp(-10, 10, rand()),
+    driftY: lerp(-8, -18, rand()),
+    phase: rand() * Math.PI * 2
+  }));
+  let quoteVisible = false;
+  let quoteCenterY = 74;
+  let quoteHalfW = 125;
+
+  function measureQuoteBox() {
+    if (!scatterQuoteEl) return;
+    const r = scatterQuoteEl.getBoundingClientRect();
+    if (r.height > 0) {
+      quoteCenterY = r.top + r.height * 0.5;
+      quoteHalfW = Math.max(95, Math.min(165, r.width * 0.52));
+    }
+  }
+
+  let width = 1;
+  let height = 1;
+  let dpr = 1;
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    measureQuoteBox();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+  window.addEventListener("resize", resize);
+  resize();
+
+  let rotY = 0;
+  let targetRotY = 0;
+  let rotVel = 0;
+  let pitch = 0.08;
+  let targetPitch = 0.08;
+  let dispersion = 0;
+  let targetDispersion = 0;
+  let manualScatter = false;
+  let zoom = 1;
+  let targetZoom = 1;
+
+  // Interactive photo hit state
+  let renderedCards = [];
+  let hoveredPhotoIdx = -1;
+  let gestureCursor = { active: false, x: 0, y: 0, pinching: false, charge: 0, targetIdx: -1 };
+  let gestureCloseGraceUntil = 0;
+
+  function setStatus(text) {
+    if (statusEl.textContent !== text) statusEl.textContent = text;
+  }
+
+  function updateScatterButton() {
+    const scattered = targetDispersion > 0.5;
+    scatterBtn.setAttribute("aria-pressed", String(scattered));
+    scatterLabel.textContent = scattered ? "聚拢圣诞树" : "散开星海";
+  }
+
+  function switchTheme() {
+    themeIndex = (themeIndex + 1) % themes.length;
+    const t = themes[themeIndex];
+    colorBtn.style.color = t.accent;
+    document.documentElement.style.setProperty("--accent", t.accent);
+    colorBtn.setAttribute("aria-label", "切换灯色，当前为" + t.name);
+    flashUntil = performance.now() + 480;
+  }
+  colorBtn.addEventListener("click", switchTheme);
+
+  scatterBtn.addEventListener("click", () => {
+    unlockAudio();
+    manualScatter = targetDispersion <= 0.5;
+    targetDispersion = manualScatter ? 1 : 0;
+    updateScatterButton();
+    if (!session) {
+      setStatus(manualScatter ? "星海已散开 · 点任意照片查看并听留声" : "圣诞树已聚拢 · 单指拖动旋转");
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    closePhotoModal();
+    targetRotY = 0;
+    rotVel = 0;
+    targetPitch = 0.08;
+    targetZoom = 1;
+    manualScatter = false;
+    targetDispersion = 0;
+    updateScatterButton();
+    if (!session) setStatus("已重置视角 · 单指拖动旋转");
+  });
+
+  function hitTestPhoto(px, py, pad = 12) {
+    if (dispersion < 0.34) return null;
+    for (let i = renderedCards.length - 1; i >= 0; i--) {
+      const c = renderedCards[i];
+      if (c.alpha < 0.25) continue;
+      const halfW = c.w * 0.5 + pad;
+      const halfH = c.h * 0.5 + pad;
+      if (Math.abs(px - c.x) <= halfW && Math.abs(py - c.y) <= halfH) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  function findNearestPhoto(px, py, maxDist) {
+    if (dispersion < 0.42 || !renderedCards.length) return null;
+    let best = null;
+    let bestScore = Infinity;
+    for (let i = 0; i < renderedCards.length; i++) {
+      const c = renderedCards[i];
+      if (c.alpha < 0.35) continue;
+      const d = Math.hypot(px - c.x, py - c.y);
+      const effectiveMax = Math.max(maxDist, Math.max(c.w, c.h) * 0.9);
+      if (d <= effectiveMax) {
+        // Slightly prefer closer-to-camera (smaller z = nearer in this projection? Wait: depth = focal + rz -> smaller z = nearer!)
+        const depthBias = clamp((c.z + 260) / 520, 0, 1) * 26;
+        const score = d + depthBias;
+        if (score < bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+    }
+    return best;
+  }
+
+  // =========================================================
+  // Main 3D Render Loop
+  // =========================================================
+  let lastFrame = performance.now();
+  function render(now) {
+    requestAnimationFrame(render);
+    const dt = Math.min(48, Math.max(8, now - lastFrame));
+    lastFrame = now;
+
+    const animTime = reducedMotion.matches ? 0 : now * 0.001;
+    const ease = 1 - Math.exp(-dt / 95);
+    const disperseEase = 1 - Math.exp(-dt / 120);
+
+    if (!pointers.size && !handVisible && !modalOpen) {
+      targetRotY += rotVel * (dt / 16);
+      rotVel *= Math.pow(0.93, dt / 16);
+      if (Math.abs(rotVel) < 0.0002) rotVel = 0;
+    }
+
+    // Gentle orbital rotation when scattered & idle so floating photos feel alive
+    if (!pointers.size && !handVisible && !modalOpen && !reducedMotion.matches && dispersion > 0.55 && Math.abs(rotVel) < 0.0005) {
+      targetRotY += 0.00018 * dt;
+    }
+
+    const idleSway = (!pointers.size && !handVisible && !modalOpen && !reducedMotion.matches && dispersion < 0.35)
+      ? Math.sin(animTime * 0.55) * 0.22
+      : 0;
+
+    rotY = lerp(rotY, targetRotY + idleSway, ease);
+    pitch = lerp(pitch, targetPitch, ease);
+    zoom = lerp(zoom, targetZoom, ease);
+    dispersion = lerp(dispersion, targetDispersion, disperseEase);
+
+    const flash = reducedMotion.matches ? 0 : clamp((flashUntil - now) / 480, 0, 1);
+    const theme = themes[themeIndex];
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.48, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.78);
+    bgGrad.addColorStop(0, "#0e2832");
+    bgGrad.addColorStop(0.45, "#071520");
+    bgGrad.addColorStop(1, "#03080e");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    for (let i = 0; i < bgStars.length; i++) {
+      const s = bgStars[i];
+      const sx = s.x * width + Math.sin(animTime * 0.45 + s.phase) * 10;
+      const sy = ((s.y + animTime * s.speed) % 1) * height;
+      ctx.fillStyle = "#e6f2f0";
+      ctx.globalAlpha = s.a * (0.65 + 0.35 * Math.sin(animTime * 1.4 + s.phase));
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (!vaultUnlocked) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const softGlow = ctx.createRadialGradient(width * 0.5, height * 0.46, 0, width * 0.5, height * 0.46, Math.min(width, height) * 0.48);
+      softGlow.addColorStop(0, "rgba(255, 214, 122, 0.11)");
+      softGlow.addColorStop(0.55, "rgba(35, 118, 128, 0.07)");
+      softGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = softGlow;
+      ctx.fillRect(0, 0, width, height);
+      for (let i = 0; i < bgStars.length; i += 2) {
+        const s = bgStars[i];
+        const fx = (((s.x + Math.sin(animTime * 0.28 + s.phase) * 0.045) % 1) + 1) % 1 * width;
+        const fy = ((s.y + animTime * (s.speed * 1.8 + 0.014)) % 1) * height;
+        const glowR = s.r * 4.2 + 2.6;
+        const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, glowR);
+        g.addColorStop(0, "rgba(255, 246, 222, 0.62)");
+        g.addColorStop(0.42, "rgba(255, 214, 130, 0.18)");
+        g.addColorStop(1, "rgba(255, 214, 130, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(fx, fy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      requestAnimationFrame(render);
+      return;
+    }
+
+    const scaleUnit = Math.min(width / 420, height / 640) * zoom;
+    const centerX = width * 0.5;
+    const centerY = height * (width > height ? 0.51 : 0.495);
+    const focal = 680;
+
+    const cosY = Math.cos(rotY);
+    const sinY = Math.sin(rotY);
+    const cosX = Math.cos(pitch);
+    const sinX = Math.sin(pitch);
+
+    function project(px, py, pz) {
+      const rx = px * cosY + pz * sinY;
+      const rz1 = -px * sinY + pz * cosY;
+      const ry = py * cosX - rz1 * sinX;
+      const rz = py * sinX + rz1 * cosX;
+      const depth = focal + rz;
+      if (depth < 80) return null;
+      const persp = (focal / depth) * scaleUnit;
+      return {
+        x: centerX + rx * persp,
+        y: centerY + ry * persp,
+        z: rz,
+        persp
+      };
+    }
+
+    // 1. Particle Christmas Tree Layer
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const auraR = (155 + dispersion * 130) * scaleUnit;
+    const aura = ctx.createRadialGradient(centerX, centerY + 10 * scaleUnit, 0, centerX, centerY + 10 * scaleUnit, auraR);
+    aura.addColorStop(0, theme.accent + (dispersion > 0.2 ? "26" : "1c"));
+    aura.addColorStop(0.55, "#195c5416");
+    aura.addColorStop(1, "#00000000");
+    ctx.fillStyle = aura;
+    ctx.fillRect(centerX - auraR, centerY + 10 * scaleUnit - auraR, auraR * 2, auraR * 2);
+
+    const wireOpacity = clamp(1 - dispersion * 2.5, 0, 1);
+    if (wireOpacity > 0.02) {
+      for (const edge of ["topPt", "botPt"]) {
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < textRibbonAnchors.length; i++) {
+          const pt = textRibbonAnchors[i][edge];
+          const pr = project(pt.x, pt.y, pt.z);
+          if (!pr || pr.z < -40) { started = false; continue; }
+          if (!started) { ctx.moveTo(pr.x, pr.y); started = true; }
+          else ctx.lineTo(pr.x, pr.y);
+        }
+        ctx.strokeStyle = theme.accent;
+        ctx.globalAlpha = wireOpacity * 0.34;
+        ctx.lineWidth = Math.max(1, 1.3 * scaleUnit);
+        ctx.stroke();
+      }
+    }
+
+    const particlePhotoDim = lerp(1, 0.74, smoothstep(0.35, 0.95, dispersion));
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const localD = smoothstep(p.delay, 1, dispersion * (1 + p.delay * 0.9));
+
+      let px = lerp(p.hx, p.sx, localD);
+      let py = lerp(p.hy, p.sy, localD);
+      let pz = lerp(p.hz, p.sz, localD);
+
+      if (localD > 0.002) {
+        const swirlAngle = localD * p.swirl * 1.45 + animTime * 0.35 * localD * (p.swirl > 0 ? 1 : -1);
+        const cs = Math.cos(swirlAngle);
+        const sn = Math.sin(swirlAngle);
+        const nx = px * cs - pz * sn;
+        const nz = px * sn + pz * cs;
+        px = nx;
+        pz = nz;
+        py += Math.sin(animTime * 1.3 + p.phase) * 14 * localD;
+      } else if (!reducedMotion.matches) {
+        const breath = p.isLetter ? 0.55 : 1.3;
+        py += Math.sin(animTime * 1.6 + p.phase) * breath;
+      }
+
+      const pr = project(px, py, pz);
+      if (!pr) continue;
+
+      const paletteArr = theme[p.kind];
+      const colorHex = paletteArr[p.colorSlot % paletteArr.length];
+      const sprite = getGlowSprite(colorHex, p.crisp);
+
+      const twinkle = 0.72 + 0.28 * Math.sin(animTime * p.twinkle + p.phase);
+      const depthFade = clamp((pr.z + 290) / 420, 0.28, 1.15);
+
+      let extraAlpha = 1;
+      if (p.isLetter && localD < 0.3) {
+        extraAlpha = pr.z > -15 ? 0.72 : 0.16;
+      }
+
+      const drawSize = p.size * pr.persp * (1 + localD * 0.38 + flash * 0.25);
+      if (drawSize < 1.1) continue;
+
+      ctx.globalAlpha = clamp(p.alpha * twinkle * depthFade * extraAlpha * particlePhotoDim, 0.06, 1);
+      ctx.drawImage(sprite, pr.x - drawSize * 0.5, pr.y - drawSize * 0.5, drawSize, drawSize);
+    }
+
+    if (dispersion < 0.7) {
+      const topStar = project(0, starY, 0);
+      if (topStar) {
+        const flareSize = (78 + Math.sin(animTime * 2.6) * 8 + flash * 16) * topStar.persp * (1 - dispersion * 1.1);
+        if (flareSize > 2) {
+          ctx.globalAlpha = 0.82 * (1 - dispersion * 1.15);
+          ctx.drawImage(getGlowSprite(theme.star[1], false), topStar.x - flareSize * 0.5, topStar.y - flareSize * 0.5, flareSize, flareSize);
+        }
+      }
+    }
+    ctx.restore();
+
+    // 2. Floating 3D Photo Cards Layer (emerges gracefully as tree scatters)
+    renderedCards = [];
+    const photoPresence = smoothstep(0.24, 0.88, dispersion);
+    if (photoPresence > 0.01) {
+      const projected = [];
+      for (let i = 0; i < photoNodes.length; i++) {
+        const node = photoNodes[i];
+        const localD = smoothstep(node.delay, 1, dispersion * (1 + node.delay * 0.8));
+        if (localD < 0.08) continue;
+
+        let px = lerp(node.hx, node.sx, localD);
+        let py = lerp(node.hy, node.sy, localD);
+        let pz = lerp(node.hz, node.sz, localD);
+
+        const driftAng = animTime * node.orbitDrift * localD;
+        const dc = Math.cos(driftAng);
+        const ds = Math.sin(driftAng);
+        const rx = px * dc - pz * ds;
+        const rz = px * ds + pz * dc;
+        px = rx;
+        pz = rz;
+
+        if (!reducedMotion.matches) {
+          py += Math.sin(animTime * node.bobSpeed + node.phase) * node.bobAmp * localD;
+        }
+
+        const pr = project(px, py, pz);
+        if (!pr) continue;
+
+        // Avoid clipping outside viewport wildly
+        const popScale = lerp(0.28, 1.0, smoothstep(0.12, 0.92, localD));
+        const isHighlighted = (node.index === hoveredPhotoIdx) || (gestureCursor.active && node.index === gestureCursor.targetIdx);
+        const hlBoost = isHighlighted ? (gestureCursor.pinching ? 1.24 : 1.16) : 1;
+
+        const w = node.baseW * pr.persp * popScale * hlBoost;
+        const h = node.baseH * pr.persp * popScale * hlBoost;
+        if (w < 14 || h < 14) continue;
+        if (pr.x + w < -40 || pr.x - w > width + 40 || pr.y + h < -40 || pr.y - h > height + 40) continue;
+
+        // Nearer cards (smaller pr.z) are brighter & sharper; far cards softly recede
+        const depthAlpha = clamp(lerp(1.0, 0.36, clamp((pr.z + 210) / 520, 0, 1)), 0.32, 1);
+        const alpha = clamp(photoPresence * depthAlpha * (isHighlighted ? 1.12 : 1), 0, 0.99);
+        const angle = node.tilt * (isHighlighted ? 0.35 : 1) + (reducedMotion.matches ? 0 : Math.sin(animTime * 0.8 + node.phase) * 0.03);
+
+        projected.push({
+          photo: node,
+          x: pr.x,
+          y: pr.y,
+          z: pr.z,
+          w,
+          h,
+          alpha,
+          angle,
+          isHighlighted
+        });
+      }
+
+      // Painter's sort: farthest (largest z) first, nearest (smallest z) last!
+      projected.sort((a, b) => b.z - a.z);
+      renderedCards = projected;
+
+      // Update gesture magnetic target against current frame's cards
+      if (gestureCursor.active && !modalOpen) {
+        const snap = findNearestPhoto(gestureCursor.x, gestureCursor.y, gestureCursor.pinching ? 165 : 95);
+        gestureCursor.targetIdx = snap ? snap.photo.index : -1;
+      } else {
+        gestureCursor.targetIdx = -1;
+      }
+
+      for (let i = 0; i < projected.length; i++) {
+        const c = projected[i];
+        const pad = Math.max(3, c.w * 0.062);
+        const bottomChin = Math.max(6, c.h * 0.115);
+        const cardW = c.w + pad * 2;
+        const cardH = c.h + pad + bottomChin;
+        const cornerR = Math.max(5, Math.min(12, cardW * 0.11));
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.angle);
+        ctx.globalAlpha = c.alpha;
+
+        // Highlight halo (fast translucent strokes, zero shadowBlur overhead on iOS)
+        if (c.isHighlighted) {
+          roundedRectPath(ctx, -cardW * 0.5 - 5, -cardH * 0.5 - 5, cardW + 10, cardH + 10, cornerR + 4);
+          ctx.strokeStyle = theme.accent + "55";
+          ctx.lineWidth = 6;
+          ctx.stroke();
+        }
+
+        // Frosted dark glass polaroid card body
+        roundedRectPath(ctx, -cardW * 0.5, -cardH * 0.5, cardW, cardH, cornerR);
+        ctx.fillStyle = c.isHighlighted ? "rgba(24, 46, 56, 0.94)" : "rgba(12, 26, 36, 0.86)";
+        ctx.fill();
+        ctx.lineWidth = c.isHighlighted ? 1.8 : 1;
+        ctx.strokeStyle = c.isHighlighted ? theme.accent : "rgba(242, 214, 154, 0.36)";
+        ctx.stroke();
+
+        // Inner photo image
+        const imgX = -c.w * 0.5;
+        const imgY = -cardH * 0.5 + pad;
+        const imgR = Math.max(3, cornerR - 3);
+        ctx.save();
+        roundedRectPath(ctx, imgX, imgY, c.w, c.h, imgR);
+        ctx.clip();
+
+        const im = c.photo.img;
+        if (im.complete && im.naturalWidth > 0) {
+          // Cover crop cleanly
+          const iw = im.naturalWidth;
+          const ih = im.naturalHeight;
+          const srcAspect = iw / ih;
+          const dstAspect = c.w / c.h;
+          let sx = 0, sy = 0, sw = iw, sh = ih;
+          if (srcAspect > dstAspect) {
+            sw = ih * dstAspect;
+            sx = (iw - sw) * 0.5;
+          } else {
+            sh = iw / dstAspect;
+            sy = (ih - sh) * 0.5;
+          }
+          ctx.drawImage(im, sx, sy, sw, sh, imgX, imgY, c.w, c.h);
+        } else {
+          ctx.fillStyle = "rgba(28, 52, 64, 0.7)";
+          ctx.fillRect(imgX, imgY, c.w, c.h);
+        }
+        ctx.restore();
+
+        // Subtle golden music dot / shimmer on bottom chin
+        const chinY = cardH * 0.5 - bottomChin * 0.5;
+        ctx.fillStyle = c.isHighlighted ? theme.accent : "rgba(246, 224, 174, 0.55)";
+        ctx.beginPath();
+        ctx.arc(0, chinY, c.isHighlighted ? 2.6 : 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (c.isHighlighted && gestureCursor.active && cardW > 46) {
+          ctx.font = '600 10px -apple-system, "PingFang SC", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = theme.accent;
+          ctx.fillText(gestureCursor.pinching ? "抓取中…" : "捏合抓取", 0, -cardH * 0.5 - 12);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // 2.5 Sky-Dome Stardust around scatter quote
+    if (!quoteVisible && dispersion > 0.44) {
+      quoteVisible = true;
+      scatterQuoteEl.classList.add("is-visible");
+      measureQuoteBox();
+    } else if (quoteVisible && dispersion < 0.34) {
+      quoteVisible = false;
+      scatterQuoteEl.classList.remove("is-visible");
+    }
+
+    const quoteAura = smoothstep(0.36, 0.85, dispersion);
+    if (quoteAura > 0.02 && !modalOpen) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const dustSprite = getGlowSprite(theme.accent, true);
+      const softSprite = getGlowSprite(theme.star[0], false);
+      for (let i = 0; i < quoteDust.length; i++) {
+        const d = quoteDust[i];
+        const cycle = (animTime * 0.22 * d.speed + d.phase) % 1;
+        const life = Math.sin(cycle * Math.PI);
+        const dx = width * 0.5 + d.u * (quoteHalfW + 18) + Math.sin(animTime * d.speed + d.phase) * d.driftX;
+        const dy = quoteCenterY + d.v * 20 + cycle * d.driftY;
+        const twinkle = 0.45 + 0.55 * Math.sin(animTime * (2.2 + d.speed) + d.phase);
+        const sz = d.size * (0.75 + 0.35 * life);
+        ctx.globalAlpha = clamp(quoteAura * life * twinkle * 0.78, 0, 0.85);
+        ctx.drawImage(i % 3 === 0 ? softSprite : dustSprite, dx - sz * 0.5, dy - sz * 0.5, sz, sz);
+      }
+      ctx.restore();
+    }
+
+    // 3. Gesture Starlight Reticle
+    if (gestureCursor.active && !modalOpen && dispersion > 0.45) {
+      ctx.save();
+      const gx = gestureCursor.x;
+      const gy = gestureCursor.y;
+      const lockedCard = gestureCursor.targetIdx >= 0
+        ? renderedCards.find(c => c.photo.index === gestureCursor.targetIdx)
+        : null;
+
+      if (lockedCard) {
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(lockedCard.x, lockedCard.y);
+        ctx.strokeStyle = theme.accent + "66";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Soft outer glow
+      const glowSprite = getGlowSprite(theme.accent, true);
+      const gs = gestureCursor.pinching ? 44 : 34;
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(glowSprite, gx - gs * 0.5, gy - gs * 0.5, gs, gs);
+
+      // Ring
+      const r = gestureCursor.pinching ? 15 : 19;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.arc(gx, gy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = lockedCard ? theme.accent : "rgba(255, 245, 220, 0.72)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Pinch charge progress arc
+      if (gestureCursor.charge > 0.02) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(gestureCursor.charge, 0, 1));
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  requestAnimationFrame(render);
+
+  // =========================================================
+  // Pointer / Touch Controls
+  // =========================================================
+  const pointers = new Map();
+  let lastSingle = null;
+  let pinchStart = null;
+  let lastTapTime = 0;
+  let moved = false;
+  let downPos = null;
+
+  function twoFingerDist() {
+    const [a, b] = pointers.values();
+    return Math.hypot(b.x - a.x, b.y - a.y);
+  }
+
+  canvas.addEventListener("pointerdown", event => {
+    if (modalOpen) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (pointers.size >= 2) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    canvas.setPointerCapture(event.pointerId);
+    if (pointers.size === 1) {
+      lastSingle = { x: event.clientX, y: event.clientY };
+      downPos = { x: event.clientX, y: event.clientY };
+      moved = false;
+      rotVel = 0;
+    } else if (pointers.size === 2) {
+      moved = true;
+      pinchStart = {
+        dist: Math.max(20, twoFingerDist()),
+        dispersion: targetDispersion
+      };
+    }
+  });
+
+  canvas.addEventListener("pointermove", event => {
+    if (modalOpen) return;
+    // Desktop hover highlight
+    if (event.pointerType === "mouse" && !pointers.size) {
+      const hit = hitTestPhoto(event.clientX, event.clientY, 4);
+      hoveredPhotoIdx = hit ? hit.photo.index : -1;
+      canvas.classList.toggle("is-hovering", hoveredPhotoIdx >= 0);
+      return;
+    }
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointers.size === 2 && pinchStart) {
+      const ratio = (twoFingerDist() - pinchStart.dist) / 145;
+      targetDispersion = clamp(pinchStart.dispersion + ratio, 0, 1);
+      manualScatter = targetDispersion > 0.5;
+      updateScatterButton();
+      if (!session) {
+        const pct = Math.round(targetDispersion * 100);
+        setStatus(pct > 45
+          ? ("星海已散开 " + pct + "% · 点击漂浮照片听留声")
+          : pct > 8
+            ? ("粒子散开 " + pct + "% · 继续撑开显现照片")
+            : "圣诞树已聚拢 · 单指拖动旋转");
+      }
+    } else if (pointers.size === 1 && lastSingle) {
+      const dx = event.clientX - lastSingle.x;
+      const dy = event.clientY - lastSingle.y;
+      if (downPos && Math.hypot(event.clientX - downPos.x, event.clientY - downPos.y) > 9) {
+        moved = true;
+      }
+      if (moved) {
+        const deltaRot = dx * 0.0085;
+        targetRotY += deltaRot;
+        rotVel = deltaRot * 0.72;
+        targetPitch = clamp(targetPitch + dy * 0.0032, -0.35, 0.45);
+      }
+      lastSingle = { x: event.clientX, y: event.clientY };
+    }
+  });
+
+  function endPointer(event) {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId);
+    pinchStart = null;
+    if (pointers.size === 1) {
+      lastSingle = pointers.values().next().value;
+      return;
+    }
+    if (!moved && event.type === "pointerup" && !modalOpen) {
+      const hit = hitTestPhoto(event.clientX, event.clientY, event.pointerType === "touch" ? 14 : 6);
+      if (hit) {
+        lastTapTime = 0;
+        openPhotoByIndex(hit.photo.index, { fromGesture: false });
+      } else {
+        const now = performance.now();
+        if (now - lastTapTime < 320) {
+          switchTheme();
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now;
+        }
+      }
+    }
+    lastSingle = null;
+    downPos = null;
+  }
+
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    canvas.addEventListener(name, endPointer);
+  }
+
+  canvas.addEventListener("pointerleave", () => {
+    hoveredPhotoIdx = -1;
+    canvas.classList.remove("is-hovering");
+  });
+
+  canvas.addEventListener("wheel", event => {
+    if (modalOpen) return;
+    event.preventDefault();
+    targetDispersion = clamp(targetDispersion + event.deltaY * 0.0012, 0, 1);
+    manualScatter = targetDispersion > 0.5;
+    updateScatterButton();
+  }, { passive: false });
+
+  window.addEventListener("keydown", event => {
+    if (modalOpen) {
+      if (event.key === "Escape") closePhotoModal();
+      else if (event.key === "ArrowLeft") openPhotoByIndex(activePhotoIndex - 1);
+      else if (event.key === "ArrowRight") openPhotoByIndex(activePhotoIndex + 1);
+      else if (event.key === " ") {
+        event.preventDefault();
+        audioToggleBtn.click();
+      }
+      return;
+    }
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault();
+      if (!event.repeat) scatterBtn.click();
+    } else if (event.key === "ArrowLeft") {
+      targetRotY -= 0.25;
+    } else if (event.key === "ArrowRight") {
+      targetRotY += 0.25;
+    }
+  });
+
+  // =========================================================
+  // MediaPipe Hands Gesture Mode (Open Palm / Pinch Grab / Fist)
+  // =========================================================
+  const localLibrary = new URL("assets/mediapipe/", location.href).href;
+  const cdnLibrary = "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/";
+  let activeLibrary = localLibrary;
+  let scriptPromise = null;
+  let session = null;
+  let handVisible = false;
+  let smoothOpenness = 0;
+  let wasPinching = false;
+  let pinchHoldMs = 0;
+  let fistHoldMs = 0;
+  let lastGestureTime = 0;
+  let pinchCooldownUntil = 0;
+
+  function loadScriptFrom(baseUrl, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timer = setTimeout(() => done(false), timeoutMs);
+      function done(ok) {
+        clearTimeout(timer);
+        script.onload = script.onerror = null;
+        if (ok && window.Hands) {
+          activeLibrary = baseUrl;
+          resolve(window.Hands);
+        } else {
+          script.remove();
+          reject(new Error("Hands load failed: " + baseUrl));
+        }
+      }
+      script.onload = () => done(true);
+      script.onerror = () => done(false);
+      script.src = baseUrl + "hands.js";
+      document.head.appendChild(script);
+    });
+  }
+
+  function loadHands() {
+    if (window.Hands) return Promise.resolve(window.Hands);
+    if (scriptPromise) return scriptPromise;
+    scriptPromise = loadScriptFrom(localLibrary, 10000)
+      .catch(() => loadScriptFrom(cdnLibrary, 16000))
+      .catch(err => {
+        scriptPromise = null;
+        throw err;
+      });
+    return scriptPromise;
+  }
+
+  function setCameraUI(active, label, msg) {
+    cameraBtn.setAttribute("aria-pressed", String(active));
+    cameraLabel.textContent = label;
+    if (msg) setStatus(msg);
+  }
+
+  function closeModel(current) {
+    if (!current.busy && current.model) {
+      const m = current.model;
+      current.model = null;
+      Promise.resolve().then(() => m.close()).catch(() => {});
+    }
+  }
+
+  function stopCamera(message = "已退出手势模式 · 单指拖动旋转") {
+    const prev = session;
+    session = null;
+    handVisible = false;
+    wasPinching = false;
+    pinchHoldMs = 0;
+    fistHoldMs = 0;
+    gestureCursor.active = false;
+    gestureCursor.pinching = false;
+    gestureCursor.charge = 0;
+    gestureCursor.targetIdx = -1;
+    fistCloseBar.classList.remove("is-visible");
+    if (prev) {
+      cancelAnimationFrame(prev.raf);
+      clearTimeout(prev.timeout);
+      if (prev.stream) prev.stream.getTracks().forEach(t => t.stop());
+      closeModel(prev);
+    }
+    preview.pause();
+    preview.srcObject = null;
+    previewWrap.hidden = true;
+    openFill.style.width = "0%";
+    gestureBadge.textContent = "等待手势";
+    setCameraUI(false, "手势模式", message);
+  }
+
+  function analyzeHand(hand, aspect) {
+    const dist = (a, b) => Math.hypot((a.x - b.x) * aspect, a.y - b.y);
+    const palmSize = Math.max(
+      0.04,
+      (dist(hand[0], hand[5]) + dist(hand[0], hand[9]) + dist(hand[0], hand[13]) + dist(hand[0], hand[17])) * 0.25
+    );
+    const palmCenter = {
+      x: (hand[0].x + hand[5].x + hand[9].x + hand[13].x + hand[17].x) * 0.2,
+      y: (hand[0].y + hand[5].y + hand[9].y + hand[13].y + hand[17].y) * 0.2
+    };
+
+    const tips = [4, 8, 12, 16, 20];
+    let sumWrist = 0;
+    let sumPalm = 0;
+    for (let i = 0; i < tips.length; i++) {
+      const tip = hand[tips[i]];
+      sumWrist += dist(hand[0], tip) / palmSize;
+      sumPalm += dist(palmCenter, tip) / palmSize;
+    }
+    const avgWrist = sumWrist / tips.length;
+    const avgPalm = sumPalm / tips.length;
+
+    const scoreWrist = clamp((avgWrist - 1.08) / 0.62, 0, 1);
+    const scorePalm = clamp((avgPalm - 0.68) / 0.54, 0, 1);
+    const openness = smoothstep(0.06, 0.94, scoreWrist * 0.55 + scorePalm * 0.45);
+
+    const pinchRatio = dist(hand[4], hand[8]) / palmSize;
+    const other3Wrist = (dist(hand[0], hand[12]) + dist(hand[0], hand[16]) + dist(hand[0], hand[20])) / (3 * palmSize);
+
+    const isFist = openness < 0.24 && other3Wrist < 1.24;
+    const pinchThreshold = wasPinching ? 0.56 : 0.42;
+    const isPinching = !isFist && pinchRatio < pinchThreshold && other3Wrist > 1.02;
+
+    // Mirrored midpoint of thumb + index for natural screen aiming
+    const rawAimX = 1 - (hand[4].x + hand[8].x) * 0.5;
+    const rawAimY = (hand[4].y + hand[8].y) * 0.5;
+    const normX = clamp((rawAimX - 0.13) / 0.74, 0, 1);
+    const normY = clamp((rawAimY - 0.13) / 0.74, 0, 1);
+
+    return {
+      openness,
+      isFist,
+      isPinching,
+      screenX: normX * width,
+      screenY: normY * height,
+      palmX: (hand[0].x + hand[5].x + hand[9].x + hand[17].x) * 0.25,
+      palmY: (hand[0].y + hand[5].y + hand[9].y + hand[17].y) * 0.25
+    };
+  }
+
+  function handleHandResults(result, current) {
+    if (session !== current) return;
+    clearTimeout(current.timeout);
+
+    const now = performance.now();
+    const gdt = lastGestureTime ? clamp(now - lastGestureTime, 16, 160) : 68;
+    lastGestureTime = now;
+
+    const hand = result.multiHandLandmarks && result.multiHandLandmarks[0];
+    if (!hand) {
+      handVisible = false;
+      wasPinching = false;
+      pinchHoldMs = 0;
+      fistHoldMs = 0;
+      gestureCursor.active = false;
+      gestureCursor.pinching = false;
+      gestureCursor.charge = 0;
+      fistCloseBar.classList.remove("is-visible");
+      openFill.style.width = "0%";
+      gestureBadge.textContent = "等待手势";
+      if (!modalOpen) {
+        setCameraUI(true, "关闭手势", "伸出手掌 · 张开散开星海，拇指食指捏合抓照片");
+      }
+      return;
+    }
+
+    handVisible = true;
+    const aspect = preview.videoWidth / Math.max(1, preview.videoHeight);
+    const info = analyzeHand(hand, aspect);
+    smoothOpenness = lerp(smoothOpenness, info.openness, 0.36);
+    wasPinching = info.isPinching;
+
+    const pct = Math.round(smoothOpenness * 100);
+    openFill.style.width = pct + "%";
+
+    // Case 1: Photo Modal is OPEN -> Fist to close back to starfield
+    if (modalOpen) {
+      gestureCursor.active = false;
+      gestureCursor.pinching = false;
+      gestureCursor.charge = 0;
+      pinchHoldMs = 0;
+
+      if (info.isFist && now - modalOpenedAt > 750) {
+        fistHoldMs += gdt;
+        const progress = clamp(fistHoldMs / 420, 0, 1);
+        gestureBadge.textContent = "握拳收回";
+        fistCloseBar.classList.add("is-visible");
+        fistFill.style.width = Math.round(progress * 100) + "%";
+        if (progress >= 1) {
+          fistHoldMs = 0;
+          closePhotoModal();
+        }
+      } else {
+        fistHoldMs = Math.max(0, fistHoldMs - gdt * 1.5);
+        if (fistHoldMs <= 0) fistCloseBar.classList.remove("is-visible");
+        else fistFill.style.width = Math.round(clamp(fistHoldMs / 420, 0, 1) * 100) + "%";
+        gestureBadge.textContent = info.isPinching ? "捏合" : "赏图中";
+      }
+      return;
+    }
+
+    fistHoldMs = 0;
+    fistCloseBar.classList.remove("is-visible");
+
+    // Case 2: Browsing Starfield
+    const scatteredReady = dispersion > 0.48;
+    const inCloseGrace = now < gestureCloseGraceUntil;
+
+    if (scatteredReady) {
+      if (!gestureCursor.active) {
+        gestureCursor.x = info.screenX;
+        gestureCursor.y = info.screenY;
+      } else {
+        gestureCursor.x = lerp(gestureCursor.x, info.screenX, 0.34);
+        gestureCursor.y = lerp(gestureCursor.y, info.screenY, 0.34);
+      }
+      gestureCursor.active = true;
+      gestureCursor.pinching = info.isPinching;
+    } else {
+      gestureCursor.active = false;
+      gestureCursor.pinching = false;
+      gestureCursor.charge = 0;
+    }
+
+    if (!pointers.size) {
+      if (scatteredReady && info.isPinching) {
+        // Freeze starfield open while pinching to grab a photo!
+        targetDispersion = 1;
+        manualScatter = true;
+        updateScatterButton();
+        gestureBadge.textContent = "捏合抓取";
+
+        if (now >= pinchCooldownUntil) {
+          pinchHoldMs += gdt;
+          gestureCursor.charge = clamp(pinchHoldMs / 150, 0, 1);
+          if (gestureCursor.charge >= 1) {
+            const targetCard = gestureCursor.targetIdx >= 0
+              ? renderedCards.find(c => c.photo.index === gestureCursor.targetIdx)
+              : findNearestPhoto(gestureCursor.x, gestureCursor.y, 220);
+            if (targetCard) {
+              pinchHoldMs = 0;
+              gestureCursor.charge = 0;
+              pinchCooldownUntil = now + 900;
+              openPhotoByIndex(targetCard.photo.index, { fromGesture: true });
+              setCameraUI(true, "关闭手势", "已抓取照片 · 握拳或点击空白处收回");
+              return;
+            }
+          }
+        }
+        setCameraUI(true, "关闭手势", gestureCursor.targetIdx >= 0 ? "捏合抓取中…" : "移动手指对准照片后捏合抓取");
+      } else {
+        pinchHoldMs = Math.max(0, pinchHoldMs - gdt * 2);
+        gestureCursor.charge = 0;
+
+        if (inCloseGrace && info.isFist) {
+          // Stay scattered briefly after fist-closing a photo
+          targetDispersion = 1;
+        } else {
+          targetDispersion = smoothOpenness;
+          manualScatter = targetDispersion > 0.5;
+          updateScatterButton();
+        }
+
+        targetRotY = clamp((0.5 - info.palmX) * 2.9, -1.55, 1.55);
+        targetPitch = clamp((info.palmY - 0.5) * 0.65 + 0.08, -0.25, 0.38);
+
+        if (pct >= 58) {
+          gestureBadge.textContent = "星海张开";
+          setCameraUI(true, "关闭手势", "移动对准照片 · 拇指食指捏合即可抓取");
+        } else if (info.isFist || pct <= 20) {
+          gestureBadge.textContent = "握拳聚拢";
+          setCameraUI(true, "关闭手势", "手掌合拢 · 圣诞树已聚拢");
+        } else {
+          gestureBadge.textContent = "展开 " + pct + "%";
+          setCameraUI(true, "关闭手势", "继续张开手掌显现漂浮照片 (" + pct + "%)");
+        }
+      }
+    }
+  }
+
+  async function processCameraFrame(current, time) {
+    if (current !== session) return;
+    if (time - current.lastSent >= 68 && preview.readyState >= 2 && !current.busy && (current.lastVideoTime !== preview.currentTime || current.lastSent < 0)) {
+      current.lastSent = time;
+      current.lastVideoTime = preview.currentTime;
+      current.busy = true;
+      try {
+        await current.model.send({ image: preview });
+      } catch {
+        if (current === session) stopCamera("手势识别暂不可用");
+      } finally {
+        current.busy = false;
+        if (current !== session) closeModel(current);
+      }
+    }
+    if (current === session) {
+      current.raf = requestAnimationFrame(ts => processCameraFrame(current, ts));
+    }
+  }
+
+  async function startCamera() {
+    // Synchronously unlock iOS Safari audio on the button tap before any await!
+    unlockAudio();
+
+    const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+    if (!window.isSecureContext || location.protocol === "file:") {
+      setCameraUI(false, "手势模式", "请用 Safari 打开 HTTPS 网址以启用摄像头");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraUI(false, "手势模式", isWeChat
+        ? "点右上角「···」选「在默认浏览器打开」即可畅玩手势"
+        : "当前浏览器不支持摄像头访问，请用 Safari 打开");
+      return;
+    }
+
+    const current = { stream: null, model: null, raf: 0, timeout: 0, busy: false, lastSent: -100, lastVideoTime: -1 };
+    session = current;
+    smoothOpenness = targetDispersion;
+    setCameraUI(true, "取消开启", "正在请求摄像头权限…");
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: "user",
+          width: { ideal: 480 },
+          height: { ideal: 360 },
+          frameRate: { ideal: 24, max: 30 }
+        }
+      });
+      if (current !== session) {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+      current.stream = stream;
+      stream.getVideoTracks().forEach(track => {
+        track.addEventListener("ended", () => {
+          if (current === session) stopCamera("摄像头已断开");
+        });
+      });
+
+      preview.muted = true;
+      preview.srcObject = stream;
+      previewWrap.hidden = false;
+      gestureBadge.textContent = "加载中";
+      setCameraUI(true, "关闭手势", "首次加载手势模型（约 12MB），请稍候…");
+
+      current.timeout = setTimeout(() => {
+        if (current === session) stopCamera("手势模型加载超时，可再点一次重试");
+      }, 60000);
+
+      await preview.play();
+      if (current !== session) return;
+
+      const Hands = await loadHands();
+      if (current !== session) return;
+
+      current.model = new Hands({ locateFile: file => activeLibrary + file });
+      current.model.setOptions({
+        modelComplexity: 0,
+        maxNumHands: 1,
+        minDetectionConfidence: 0.58,
+        minTrackingConfidence: 0.52
+      });
+      current.model.onResults(res => handleHandResults(res, current));
+      current.raf = requestAnimationFrame(ts => processCameraFrame(current, ts));
+    } catch (error) {
+      if (current !== session) return;
+      const errMap = {
+        NotAllowedError: isWeChat
+          ? "点右上角「···」用 Safari 打开即可启用摄像头手势"
+          : "未授予摄像头权限，请在浏览器设置中允许",
+        NotFoundError: "未检测到前置摄像头",
+        NotReadableError: "摄像头正被其他应用占用"
+      };
+      stopCamera(errMap[error && error.name] || "手势识别启动失败");
+    }
+  }
+
+  cameraBtn.addEventListener("click", () => {
+    if (session) stopCamera();
+    else startCamera();
+  });
+
+  // Vault Unlock Controller
+  const vaultGateEl = document.querySelector("#vault-gate");
+  const vaultCardEl = document.querySelector("#vault-card");
+  const vaultFormEl = document.querySelector("#vault-form");
+  const vaultInputEl = document.querySelector("#vault-input");
+  const vaultSubmitEl = document.querySelector("#vault-submit");
+  const vaultMsgEl = document.querySelector("#vault-msg");
+  const sealTextEl = document.querySelector("#seal-text");
+  const quoteLineEl = document.querySelector("#quote-line");
+  const SESSION_PW_KEY = "ice_christmas_vault_pw_v1";
+
+  function setVaultMsg(text, isInfo = false) {
+    vaultMsgEl.textContent = text;
+    vaultMsgEl.classList.toggle("is-info", isInfo);
+  }
+
+  function applyDecryptedVault(vault) {
+    if (vault.pageTitle) document.title = vault.pageTitle;
+    if (vault.seal) {
+      sealTextEl.textContent = vault.seal;
+      buildIceRibbon(vault.seal);
+    }
+    if (Array.isArray(vault.quoteWords)) {
+      quoteLineEl.innerHTML = "";
+      vault.quoteWords.forEach((w, i) => {
+        const span = document.createElement("span");
+        span.className = "q-word";
+        span.style.setProperty("--i", String(i));
+        span.textContent = w;
+        quoteLineEl.appendChild(span);
+      });
+    }
+    PHOTO_LIST = Array.isArray(vault.photos) ? vault.photos : [];
+    TRACK_LIST = Array.isArray(vault.tracks) ? vault.tracks : [];
+    populatePhotoNodes(PHOTO_LIST);
+    shuffleQueue = [];
+    ensureShuffleQueue();
+  }
+
+  async function tryUnlock(passphrase, fromUserClick) {
+    if (!window.crypto || !window.crypto.subtle) {
+      setVaultMsg("请通过 HTTPS 网址打开以启用端到端解密");
+      return false;
+    }
+    const raw = String(passphrase || "").trim();
+    if (!raw) {
+      setVaultMsg("请先输入口令哦");
+      return false;
+    }
+
+    vaultSubmitEl.disabled = true;
+    setVaultMsg("正在本地解密圣诞星海…", true);
+    if (fromUserClick) {
+      // Unlock audio element synchronously inside user tap for iOS Safari / WeChat
+      try {
+        audioEl.loop = false;
+        audioEl.muted = true;
+        audioEl.src = SILENT_WAV;
+        const p = audioEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (!vaultUnlocked) audioEl.pause();
+            audioEl.muted = false;
+            audioUnlocked = true;
+          }).catch(() => {
+            audioEl.muted = false;
+          });
+        }
+      } catch {}
+    }
+
+    try {
+      const key = await deriveVaultKey(raw);
+      const plainBuf = await decryptBinaryAsset(VAULT_CFG.vault, key);
+      const vault = JSON.parse(new TextDecoder().decode(plainBuf));
+      vaultKey = key;
+      vaultUnlocked = true;
+      try { sessionStorage.setItem(SESSION_PW_KEY, raw); } catch {}
+      applyDecryptedVault(vault);
+      document.body.classList.remove("vault-locked");
+      vaultGateEl.classList.add("is-unlocked");
+      vaultGateEl.setAttribute("aria-hidden", "true");
+      flashUntil = performance.now() + 900;
+      setVaultMsg("");
+      if (bgmEnabled) startBgm(true);
+      warmNextTracks(2);
+      setTimeout(() => {
+        if (vaultGateEl && vaultGateEl.parentNode) vaultGateEl.remove();
+      }, 620);
+      return true;
+    } catch (err) {
+      vaultSubmitEl.disabled = false;
+      const isFetchErr = err && String(err.message || "").startsWith("ASSET_FETCH_");
+      setVaultMsg(isFetchErr ? "网络加载有点慢，请稍后再点一次" : "口令不太对，再试一下～");
+      vaultCardEl.classList.remove("is-shake");
+      void vaultCardEl.offsetWidth;
+      vaultCardEl.classList.add("is-shake");
+      if (fromUserClick) {
+        vaultInputEl.focus();
+        vaultInputEl.select();
+      }
+      return false;
+    }
+  }
+
+  vaultFormEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    tryUnlock(vaultInputEl.value, true);
+  });
+
+  // Auto-unlock smoothly on same-tab refresh if previously unlocked in this session
+  try {
+    const saved = sessionStorage.getItem(SESSION_PW_KEY);
+    if (saved) {
+      vaultInputEl.value = saved;
+      tryUnlock(saved, false);
+    }
+  } catch {}
+
+  window.addEventListener("click", handleFirstGesture, { passive: true });
+  window.addEventListener("touchend", handleFirstGesture, { passive: true });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (session) stopCamera();
+      if (audioMode === "bgm" && Number.isFinite(audioEl.currentTime) && audioEl.currentTime > 0) {
+        savedBgmTime = audioEl.currentTime;
+      }
+      if (!audioEl.paused) audioEl.pause();
+    } else if (!modalOpen && bgmEnabled) {
+      resumeBgmIfAllowed();
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    if (session) stopCamera();
+    audioEl.pause();
+  });
+})();
+</script>
+</body>
+</html>
