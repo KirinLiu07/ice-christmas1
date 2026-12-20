@@ -2205,22 +2205,16 @@
       softGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = softGlow;
       ctx.fillRect(0, 0, width, height);
+      const snowSprite = getGlowSprite("#ffe6b3", false);
       for (let i = 0; i < bgStars.length; i += 2) {
         const s = bgStars[i];
         const fx = (((s.x + Math.sin(animTime * 0.28 + s.phase) * 0.045) % 1) + 1) % 1 * width;
         const fy = ((s.y + animTime * (s.speed * 1.8 + 0.014)) % 1) * height;
-        const glowR = s.r * 4.2 + 2.6;
-        const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, glowR);
-        g.addColorStop(0, "rgba(255, 246, 222, 0.62)");
-        g.addColorStop(0.42, "rgba(255, 214, 130, 0.18)");
-        g.addColorStop(1, "rgba(255, 214, 130, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(fx, fy, glowR, 0, Math.PI * 2);
-        ctx.fill();
+        const size = (s.r * 4.2 + 2.6) * 2;
+        ctx.globalAlpha = 0.52 + 0.3 * Math.sin(animTime * 1.3 + s.phase);
+        ctx.drawImage(snowSprite, fx - size * 0.5, fy - size * 0.5, size, size);
       }
       ctx.restore();
-      requestAnimationFrame(render);
       return;
     }
 
